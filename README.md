@@ -13,7 +13,7 @@ Eine Woche, zwei Teams, sieben Bereiche. Wo ein Team führt, geht das Licht in s
 
 ## So läuft ein Tag
 
-1. Tagescode vom Club-Bildschirm scannen: +1, danach zählen die Missionen. Der Code wechselt alle zehn Minuten. Fällt ein Bildschirm aus, zählen die Schilder nach etwa zehn Minuten auch ohne ihn.
+1. Tagescode vom Club-Bildschirm scannen: +1, danach zählen die Missionen. Der Code wechselt alle zehn Minuten, in der Demo bleibt er den ganzen Tag gleich. Fällt ein Bildschirm aus, zählen die Schilder nach etwa zehn Minuten auch ohne ihn.
 2. Trainieren und das Schild im Bereich scannen: +2 je Mission.
 3. Alle drei Missionen oder ein Kurs: +3.
 
