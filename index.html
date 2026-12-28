@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Klickbares Team-Duell für einen Fitnessclub mit zwei Standorten: zwei Teams, sieben Tage, jeden Tag drei Missionen. Der Club ist als Haus im Querschnitt gezeichnet, in jedem Bereich geht das Licht des führenden Teams an, die Punkte stehen auf großen Klappzahlen. Es gibt eine Handy-Ansicht, einen Club-Bildschirm im Querformat für Fernseher und Tablet sowie einen Personal-Bereich mit Plakaten, Schildern und Instagram-Storys. Farben und Logo aus dem Corporate Design vom Club A.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Zwei Teams, sieben Tage. Wo dein Team führt, geht das Licht an.">
-<meta name="theme-color" content="#246467">
+<meta name="theme-color" content="#334048">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
@@ -83,7 +83,7 @@ input::placeholder{color:var(--leise);opacity:1}
 /* Klappzahlen: --g = Schriftgröße der Ziffer. Die Karte hat immer dasselbe Seitenverhältnis, egal wie viele Stellen */
 .kl{--g:60px;--k:var(--hell);--k2:#fff;display:inline-flex;gap:calc(var(--g)*.035);font:900 var(--g)/1 Klapp,"Arial Narrow",sans-serif;color:var(--nacht);vertical-align:top}
 .kl.ta{--k:#66cccc;--k2:#9bd9d9}.kl.tb{--k:#e3d568;--k2:#e2d991}
-.kz{position:relative;display:block;width:calc(var(--g)*var(--b,.505));height:calc(var(--g)*.84);perspective:calc(var(--g)*4)}
+.kz{position:relative;display:block;border-radius:calc(var(--g)*.045);box-shadow:0 calc(var(--g)*.03) 0 var(--tinte);width:calc(var(--g)*var(--b,.505));height:calc(var(--g)*.84);perspective:calc(var(--g)*4)}
 .kl[data-kl=pc] .kz{--b:.62}
 .kz i{position:absolute;left:0;right:0;height:calc(50% - var(--g)*.009);overflow:hidden;font-style:normal;backface-visibility:hidden}
 .kz .o{top:0;background:var(--k2);border-radius:calc(var(--g)*.045) calc(var(--g)*.045) 0 0;transform-origin:50% 100%}
@@ -118,7 +118,7 @@ html[data-v=handy] .demo-zeig{bottom:calc(8px + env(safe-area-inset-bottom,0px))
 .handy{max-width:460px;min-height:calc(100vh - var(--leiste,0px));min-height:calc(100dvh - var(--leiste,0px));margin:0 auto;display:flex;flex-direction:column;background:var(--grund);color:#fff}
 .handy>main{flex:1;display:flex;flex-direction:column}
 /* Kopf: links das Menü, rechts das Logo. Bleibt beim Scrollen stehen. */
-.kopf{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;min-height:60px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px 8px;background:var(--grund);color:#fff;box-shadow:0 1px #ffffff26}
+.kopf{--grund:var(--tinte);position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;min-height:60px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px 8px;background:var(--grund);color:#fff;box-shadow:0 1px #ffffff26}
 .kopf h1{flex:1;font-size:clamp(20px,6.2vw,25px);outline-offset:4px}
 .burger{flex:none;display:grid;justify-items:center;align-content:center;gap:2px;width:56px;height:48px;padding:0;border:0;border-radius:6px;background:none;color:inherit;font-size:14px;font-weight:600;line-height:1}
 .burger svg{width:26px;height:24px}
@@ -135,7 +135,9 @@ html[data-v=handy] .demo-zeig{bottom:calc(8px + env(safe-area-inset-bottom,0px))
 .st-kopf h1{font-size:clamp(34px,5.7vh,48px);line-height:1.05;letter-spacing:-.02em}
 .st-kopf p{margin-top:8px;font-size:19px;line-height:1.35;color:var(--mint)}
 .st-haus{flex:1 1 190px;min-height:150px;max-height:400px;position:relative;margin-top:14px}
-.st-haus .haus{position:absolute;inset:0;width:100%;height:100%}
+.st-haus .haus{position:absolute;inset:0 0 7.5%;width:100%;height:92.5%}
+/* Landschaft hinter Überschrift und Haus. Oben schließt der Himmel an den Kopf an. */
+.start>main{background:var(--tinte)}.st-kopf{position:relative;z-index:1}.st-haus{z-index:0}.st-haus::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;top:-260px;background:var(--grund) var(--lstart) center bottom/cover}
 .weiss{background:#fff;color:var(--nacht)}
 .st-form{padding:18px 24px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -150,8 +152,11 @@ label small{float:right;font-size:15px;font-weight:400;color:var(--leise)}
 
 /* Im Spiel */
 .sp{flex:1;display:flex;flex-direction:column;padding-bottom:20px}
-.sp-duo{padding:12px 20px 0}.sp-duo .duo .kl{--g:64px}.sp-duo .duo .kl[data-n="4"]{--g:min(64px,18vw)}.duo .kl[data-n="5"],.sp-duo .duo .kl[data-n="5"]{--g:min(54px,14.8vw)}
+.sp-duo{padding:12px 20px 96px;background:var(--grund) var(--lband) center bottom/cover}.sp-duo .duo .kl{--g:64px}.sp-duo .duo .kl[data-n="4"]{--g:min(64px,18vw)}.duo .kl[data-n="5"],.sp-duo .duo .kl[data-n="5"]{--g:min(54px,14.8vw)}
 .sp-duo .nm small{font-weight:400;color:var(--mint);font-size:15px}
+
+/* Story posten: fällt auf, steht weit oben */
+.wort.sg{background:var(--tinte)}.stk{display:flex;align-items:center;gap:14px;width:calc(100% - 40px);margin:16px 20px 0;padding:12px 16px 12px 12px;border:0;border-radius:12px;background:var(--sand);color:var(--nacht);font-size:16px;line-height:1.25;text-align:left}.stk span{flex:1}.stk b{display:block;font-size:21px;line-height:1.15;margin-bottom:2px}.stk svg{flex:none;width:36px;height:56px}.stk .pf{width:28px;height:28px;color:var(--tinte)}
 
 /* Mein Haus: drei Missionen als Stockwerke, der Bonus unterm Dach */
 .mein{margin:16px 20px 0;position:relative}
@@ -309,6 +314,8 @@ mark{background:var(--sand);color:inherit;border-radius:4px;padding:1px 7px;font
 html[data-v=club],html[data-v=nord]{font-size:min(calc(100vw / 128),calc((100vh - var(--leiste,0px)) / 72));font-size:min(calc(100vw / 128),calc((100dvh - var(--leiste,0px)) / 72))}
 .tv{height:calc(100vh - var(--leiste,0px));height:calc(100dvh - var(--leiste,0px));display:grid;color:#fff;font-size:2.1rem;line-height:1.25;overflow:hidden;position:relative}
 .tv{grid-template:"li hs re" minmax(0,1fr) "f f f" 21rem / minmax(0,1fr) 47rem minmax(0,1fr)}
+/* Landschaft hinter dem Spielstand, unten verankert: Das Haus steht am Ufer der Donau */
+.tv::before{content:"";grid-area:1/1/2/-1;background:var(--grund) var(--lq) center bottom/172rem auto}.tv .hs{padding-bottom:1.7rem}
 .tv .li{grid-area:li}.tv .re{grid-area:re}.tv .hs{grid-area:hs;display:flex;align-items:flex-end}.tv footer{grid-area:f}
 .tv .li,.tv .re{padding:2.6rem 1.4rem 0 4rem;display:flex;flex-direction:column;align-items:flex-start}
 .tv .re{padding:2.6rem 4rem 0 1.4rem;align-items:flex-end}
@@ -320,7 +327,7 @@ html[data-v=club],html[data-v=nord]{font-size:min(calc(100vw / 128),calc((100vh 
 .tvl{width:100%;margin-top:1.3rem;text-align:left}.tvl h3{font-size:2rem;font-weight:400;color:var(--mint);margin-bottom:.4rem;letter-spacing:0}
 .tvl li{display:grid;grid-template-columns:1.6rem max-content minmax(0,max-content) minmax(0,1fr) auto;gap:0 1rem;align-items:center;min-height:3.5rem}
 .tvl .pt{width:1.6rem;height:1.6rem}.tvl .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvl .tm{order:2;font-size:1.8rem;color:var(--mint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvl .w{color:var(--mint);order:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvl b{order:4;grid-column:5;font-weight:600;white-space:nowrap}
-.tv.lang .tvl .tm{font-size:1.6rem}.tv.lang .tvl .w{display:none}
+.tv.ende.lang h2{font-size:2.2rem;white-space:normal;max-width:19rem}.tv.lang .tvl .tm{font-size:1.6rem}.tv.lang .tvl .w{display:none}
 .tvl .mini{height:2.5rem;width:auto;max-width:5.6rem;color:var(--mint);--w:var(--grund)}
 .frisch{animation:frisch 2.4s ease-out}@keyframes frisch{0%,40%{background:#ffffff38;box-shadow:0 0 0 .6rem #ffffff38}}
 .tv footer{background:#fff;color:var(--nacht);display:flex;align-items:center;gap:3.6rem;padding:0 2.4rem 0 4rem}
@@ -353,10 +360,11 @@ html[data-v=club],html[data-v=nord]{font-size:min(calc(100vw / 128),calc((100vh 
 /* Hochkant, auf kleinen Schirmen und stark vergrößert: lesbar untereinander statt klein nebeneinander. Dieselbe Bedingung steht in club.js */
 @media (orientation:portrait),(max-width:899px),(max-height:479px){
 html[data-v=club],html[data-v=nord]{font-size:clamp(7.5px,calc(100vw / 46),15px)}
-.tv,.tv.vor,.tv.ende{height:auto;min-height:calc(100vh - var(--leiste,0px));min-height:calc(100dvh - var(--leiste,0px));overflow:visible;display:flex;flex-direction:column;--ta:var(--mint)}
+.tv,.tv.vor,.tv.ende{height:auto;min-height:calc(100vh - var(--leiste,0px));min-height:calc(100dvh - var(--leiste,0px));overflow:visible;--ta:var(--mint)}
+.tv.vor{grid-template:"li" auto "hs" auto "f" 1fr / minmax(0,1fr)}.tv.ende{grid-template:"li" auto "hs" auto "re" auto "f" 1fr / minmax(0,1fr)}.tv.vor::before,.tv.ende::before{grid-row:1/3}.tv.spiel::before{grid-row:1/4}.tv::before{background-image:var(--lh);background-size:cover}
 .tv .k{white-space:normal}.tv:not(.maus){cursor:auto}
 .tv .li,.tv .re,.tv.ende .re,.tv.vor .hs{padding:2.4rem 2.2rem 0}.tv .re{align-items:stretch}
-.tv .hs,.tv.vor .hs,.tv.ende .hs{display:flex;flex-direction:column;align-items:center;gap:1.6rem;padding:2.4rem 2.2rem 0}.tv .hs .haus{max-width:52rem}.tv .schild{position:static;transform:none;height:7rem!important;display:block}
+.tv .hs,.tv.vor .hs,.tv.ende .hs{display:flex;flex-direction:column;align-items:center;gap:1.6rem;padding:2.4rem 2.2rem 6.3vw}.tv .hs .haus{max-width:52rem}.tv .schild{position:static;transform:none;height:7rem!important;display:block}
 .tv.spiel{display:grid;grid-template:"ka kb" auto "ta tb" auto "h h" auto "la la" auto "lb lb" auto "f f" 1fr / minmax(0,1fr) minmax(0,1fr);column-gap:2rem}
 .tv.spiel .li,.tv.spiel .re{display:contents}
 .tv.spiel .li .k{grid-area:ka;padding:2rem 0 0 2.2rem}.tv.spiel .re .k{grid-area:kb;padding:2rem 2.2rem 0 0;text-align:right;white-space:normal}
@@ -368,21 +376,21 @@ html[data-v=club],html[data-v=nord]{font-size:clamp(7.5px,calc(100vw / 46),15px)
 .tv footer,.tv.spiel footer{grid-area:f;margin-top:3rem;flex-direction:column;align-items:stretch;gap:2.4rem;padding:2.4rem 2.2rem 3rem}.tvw,.so,.gr{flex:none}.tv footer .fl{align-self:center}
 .tvqr,.tv.spiel .tvqr{align-self:auto;align-items:center;justify-content:space-between;gap:1.6rem}.tvqr p,.tv.vor .tvqr p{text-align:left;font-size:2.8rem}.tv.spiel .tvqr .qr,.tv.vor .tvqr .qr,.tv.ende .tvqr .qr{width:23rem;align-self:center;margin:0 -1.4rem 0 0;box-shadow:none}
 .tvk{position:fixed;z-index:3}
-.tv+.dreh{display:block;background:#fff;color:var(--leise);font-size:15px;line-height:1.4;padding:0 24px 72px;text-align:center}
+.tv.vor footer{margin-top:0}.tv+.dreh{display:block;background:#fff;color:var(--leise);font-size:15px;line-height:1.4;padding:0 24px 72px;text-align:center}
 }
 /* Großer Schirm hochkant: alles auf einmal zu sehen, das Haus nimmt den Platz, der übrig ist */
 @media (orientation:portrait) and (min-width:700px){
 html[data-v=club],html[data-v=nord]{font-size:min(calc(100vw / 90),calc((100vh - var(--leiste,0px)) / 150));font-size:min(calc(100vw / 90),calc((100dvh - var(--leiste,0px)) / 150))}
 .tv,.tv.vor,.tv.ende{height:calc(100vh - var(--leiste,0px));height:calc(100dvh - var(--leiste,0px));min-height:0;overflow:hidden}
 .tv.spiel{grid-template:"ka kb" auto "ta tb" auto "h h" minmax(0,1fr) "la lb" auto "f f" auto / minmax(0,1fr) minmax(0,1fr);column-gap:3rem}
-.tv .hs,.tv.vor .hs,.tv.ende .hs{flex:1 1 0;min-height:0}.tv .hs .haus{flex:1 1 0;min-height:0;max-width:none;width:100%;height:auto}.tv .schild{height:7.6rem!important}
+.tv.vor{grid-template-rows:auto minmax(0,1fr) auto}.tv.ende{grid-template-rows:auto minmax(0,1fr) auto auto}.tv .hs,.tv.vor .hs,.tv.ende .hs{min-height:0}.tv .hs .haus{flex:1 1 0;min-height:0;max-width:none;width:100%;height:auto}.tv .schild{height:7.6rem!important}
 .tv.spiel h2{font-size:var(--gr)}.tv.spiel .kl{--g:19.5rem}.tv.spiel .kl[data-n="4"]{--g:15rem}.tv.spiel .kl[data-n="5"]{--g:12rem}.tv.ende .kl{--g:17rem}.tv.ende .zwo{gap:6rem}
 .tv.spiel .li .k{padding:3rem 0 0 4rem}.tv.spiel .re .k{padding:3rem 4rem 0 0}.tv .tba{padding-left:4rem}.tv .tbb{padding-right:4rem}.tv.spiel .li .tvl{padding:2.4rem 0 0 4rem}.tv.spiel .re .tvl{padding:2.4rem 4rem 0 0}
-.tv.vor .li,.tv.ende .li,.tv.vor .hs,.tv .hs,.tv.ende .hs{padding:3rem 4rem 0}.tv.ende .re{padding:2.4rem 4rem 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3rem;justify-content:stretch}.tv.spiel .tvl li:nth-child(5),.tv .tvl li:nth-child(5){display:none}.tv.spiel .tvl li:nth-child(n){min-height:3.7rem}.tv.spiel .tvl li:nth-child(5){display:none}.tv h1{font-size:var(--gr,7rem)}
+.tv.vor .li,.tv.ende .li{padding:3rem 4rem 0}.tv.vor .hs,.tv .hs,.tv.ende .hs{padding:3rem 4rem 3.4vw}.tv::before{background-image:var(--lb)}.tv.ende .re{padding:2.4rem 4rem 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3rem;justify-content:stretch}.tv.spiel .tvl li:nth-child(5),.tv .tvl li:nth-child(5){display:none}.tv.spiel .tvl li:nth-child(n){min-height:3.7rem}.tv.spiel .tvl li:nth-child(5){display:none}.tv h1{font-size:var(--gr,7rem)}
 .tv footer,.tv.spiel footer{padding:2.4rem 4rem;margin-top:2.4rem;gap:1.6rem}.tvqr p,.tv.vor .tvqr p{font-size:3.8rem}.tvqr small{font-size:2.6rem}.tvqr small b{font-size:8.4rem}.tv.spiel .tvqr .qr,.tv.vor .tvqr .qr,.tv.ende .tvqr .qr{width:33rem}.gr,.so{font-size:3.4rem}
 .tv+.dreh{display:none}}
 /* Sehr schmal, zum Beispiel ein kleines Handy mit 200 % Zoom */
-@media (max-width:300px){.tv.spiel{grid-template:"ka" auto "kb" auto "ta" auto "tb" auto "h" auto "la" auto "lb" auto "f" 1fr / minmax(0,1fr)}.tv.spiel .re .k{padding:0 2.2rem;text-align:left}.tv .tbb{padding-left:2.2rem;text-align:left}.tv.ende .zwo{flex-direction:column}.tvw .wo{display:none}.tvqr,.tv.spiel .tvqr{flex-direction:column;align-items:flex-start}.tvl li,.tv.spiel .tvl li:nth-child(n){grid-template-columns:1.6rem minmax(0,1fr) auto}.tvl .tm,.tvl .w{grid-column:2}.tvl b{grid-column:3;grid-row:1}}
+@media (max-width:300px){.tv.spiel{grid-template:"ka" auto "kb" auto "ta" auto "tb" auto "h" auto "la" auto "lb" auto "f" 1fr / minmax(0,1fr)}.tv.spiel::before{grid-row:1/6}.tv.spiel .re .k{padding:0 2.2rem;text-align:left}.tv .tbb{padding-left:2.2rem;text-align:left}.tv.ende .zwo{flex-direction:column}.tvw .wo{display:none}.tvqr,.tv.spiel .tvqr{flex-direction:column;align-items:flex-start}.tvl li,.tv.spiel .tvl li:nth-child(n){grid-template-columns:1.6rem minmax(0,1fr) auto}.tvl .tm,.tvl .w{grid-column:2}.tvl b{grid-column:3;grid-row:1}}
 
 /* =================================================================== PERSONAL */
 .stab{min-height:calc(100vh - var(--leiste,0px));min-height:calc(100dvh - var(--leiste,0px));background:#fff;color:var(--nacht)}
@@ -1707,6 +1715,89 @@ const Tu = {
 };
 
 /* =====================================================================
+   LANDSCHAFT: Tuttlingen bei Nacht. Donau, Honberg mit Ruine, Stadt, Wald,
+   Mond. Steht still und liegt hinter den Spielständen und in den Storys.
+   Nur Farben vom Club A, Zwischentöne entstehen durch Deckkraft.
+   ===================================================================== */
+/* Zufall mit festem Anfang: Das Bild sieht jedes Mal gleich aus */
+const wuerfel = n => () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+const z1 = n => +n.toFixed(1);
+/* Weicher Höhenzug von links nach rechts. welle: [Höhe, Länge, Versatz] */
+function huegel(b, unten, y, W) {
+  const P = [];
+  for (let x = -40; x <= b + 40; x += 20) P.push(`${x} ${z1(y - W.reduce((s, [h, l, v]) => s + h * Math.sin(x / l + v), 0))}`);
+  return `M-40 ${unten}L${P.join('L')}L${b + 40} ${unten}Z`;
+}
+/* Tanne aus drei Stufen, Fußpunkt unten in der Mitte */
+const tanne = (x, y, h) => { const w = h * .2; return `M${z1(x)} ${z1(y - h)}l${z1(w * .62)} ${z1(h * .34)}h${z1(-w * .24)}l${z1(w * .46)} ${z1(h * .28)}h${z1(-w * .28)}l${z1(w * .52)} ${z1(h * .28)}h${z1(-w * .86)}v${z1(h * .1)}h${z1(-w * .44)}v${z1(-h * .1)}h${z1(-w * .86)}l${z1(w * .52)} ${z1(-h * .28)}h${z1(-w * .28)}l${z1(w * .46)} ${z1(-h * .28)}h${z1(-w * .24)}z`; };
+/* Häuserzeile: Dächer und ein paar helle Fenster. Zwischen aus[0] und aus[1] steht nichts. */
+function haeuser(b, y, g, R, aus) {
+  let H = '', F = '';
+  for (let x = -g; x < b + g;) {
+    const w = g * (.8 + R() * .7), h = g * (.5 + R() * .5), d = g * (.38 + R() * .22), k = R(), f = [R(), R(), R()];
+    if (!aus || x + w < aus[0] || x > aus[1]) {
+      H += `M${z1(x)} ${y}V${z1(y - h)}l${z1(w / 2)} ${z1(-d)}l${z1(w / 2)} ${z1(d)}V${y}z`;
+      if (k > .7) H += `M${z1(x + w * .68)} ${z1(y - h)}v${z1(-d * .95)}h${z1(g * .1)}v${z1(d * .95)}z`;
+      const fw = g * .1, fh = g * .15;
+      f.forEach((q, i) => { if (q > .52) F += `M${z1(x + w * (.2 + i * .25))} ${z1(y - h * .74)}h${z1(fw)}v${z1(fh)}h${z1(-fw)}z`; });
+    }
+    x += w * (.86 + R() * .3);
+  }
+  return [H, F];
+}
+/* Ruine Honberg: zwei runde Türme mit Kegeldach, dazwischen die Mauer. s = Größe, Fußpunkt mittig */
+const RUINE = 'M-46 4V-30h-3v-7h5v3h4v-3h5v3h4v-3h5v7h-3v10h13v-5h5v5h5v-5h5v5h5v-5h5v5h7V-52h-4v-7h5v3h4.500v-3h5v3h4.500v-3h5v7h-4V4zM-51 -37L-37.500 -58L-24 -37zM14 -59L29.500 -84L45 -59z', RUINE_F = 'M-40 -26h4v7h-4zM27 -46h5v8h-5zM27 -26h5v8h-5zM-10 -10h4v6h-4z';
+
+/* b, h: Maße. o.g: Größe der Zeichnung. o.ufer: Wasserlinie. o.burg: [x, y, Größe]. o.mond: [x, y, r].
+   o.haus: [links, rechts] hält den Platz fürs Clubhaus frei. o.licht: [x, y, r] heller Schein. o.unten: Bereich unter dem Wasser */
+function landschaft(b, h, o) {
+  const g = o.g || 26, R = wuerfel(o.saat || 7), u = o.ufer, [bx, by, bs] = o.burg, [mx, my, mr] = o.mond, hb = bs * 62;
+  let S = '';
+  for (let i = 0, n = Math.round(b * u / (o.dicht || 11000)); i < n; i++) { const x = R() * b, y = R() ** 1.3 * (u - g * 5), r = (.5 + R() * .8) * g / 26; if (Math.hypot(x - mx, y - my) > mr * 1.5) S += `<circle cx="${z1(x)}" cy="${z1(y)}" r="${z1(r)}" opacity="${z1(.4 + R() * .5)}"/>`; }
+  const [H1, F1] = haeuser(b, u - g * .55, g, R, null), [H2, F2] = haeuser(b, u, g * 1.3, R, o.haus);
+  let T = '', T2 = '';
+  const e = o.rand || 0, wald = (von, bis, n, gr) => { for (let i = 0; i < n; i++) { const q = i / Math.max(1, n - 1); T += tanne(von + (bis - von) * q + (R() - .5) * g * .8, u + g * .12, g * (gr * (1.15 - q * .55) + R() * .9)); } };
+  wald(e - g * .4, e + g * 5.4, 7, 3.6); wald(b - e + g * .4, b - e - g * 5.4, 7, 3.6);
+  if (e) { wald(0, e, 9, 3.4); wald(b, b - e, 9, 3.4); }
+  for (let i = 0; i < b / g / 1.7; i++) { const x = R() * b; if (!o.haus || x < o.haus[0] - g || x > o.haus[1] + g) T2 += tanne(x, u, g * (.9 + R() * .9)); }
+  let B = '';                                                // Bäume rund um die Ruine
+  for (let i = 0; i < 26; i++) { const q = (R() * 2 - 1) * 2.6; if (Math.abs(q) > .92) B += tanne(bx + hb * q, by + hb * (.16 + (Math.abs(q) - .92) ** 1.5 * .34), hb * (.2 + R() * .16)); }
+  let W1 = '', W2 = '';
+  for (let i = 0, n = Math.round(b * (h - u) / g / g * .5); i < n; i++) { const x = R() * b, y = u + g * .3 + R() ** 1.2 * (h - u - g * .3), w = g * (.5 + R() * 2.2); if (o.ruhe && y > o.ruhe[0] && y < o.ruhe[1]) continue; const t = `M${z1(x)} ${z1(y)}h${z1(w)}`; if (R() > .9) W2 += t; else W1 += t; }
+  const st = g * .07, wo = `translate(${z1(bx)} ${z1(by)}) scale(${bs})`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b} ${h}" width="${b * (o.f || 1)}" height="${h * (o.f || 1)}" preserveAspectRatio="xMidYMax slice"><defs>
+  <linearGradient id="hi" x2="0" y2="1"><stop stop-color="#334048"/><stop offset=".55" stop-color="#334048" stop-opacity=".45"/><stop offset="1" stop-color="#334048" stop-opacity="0"/></linearGradient>
+  <linearGradient id="du" x2="0" y2="1"><stop stop-color="#719c9f" stop-opacity="0"/><stop offset="1" stop-color="#719c9f" stop-opacity="${o.dunst ?? .4}"/></linearGradient>
+  <radialGradient id="sc"><stop stop-color="${o.farbe || '#c4f6f6'}" stop-opacity="${o.glanz ?? .2}"/><stop offset="1" stop-color="${o.farbe || '#c4f6f6'}" stop-opacity="0"/></radialGradient><radialGradient id="bu"><stop stop-color="#c4f6f6" stop-opacity="${o.burglicht ?? .2}"/><stop offset="1" stop-color="#c4f6f6" stop-opacity="0"/></radialGradient>
+  <linearGradient id="wa" x2="0" y2="1"><stop stop-color="#719c9f" stop-opacity="${o.nass ?? .5}"/><stop offset="1" stop-color="#719c9f" stop-opacity="${o.tief ?? .15}"/></linearGradient></defs>
+  <rect width="${b}" height="${h}" fill="#246467"/><rect width="${b}" height="${u}" fill="url(#hi)"/><rect y="${u - g * 13}" width="${b}" height="${g * 13}" fill="url(#du)"/>
+  ${o.licht ? `<circle cx="${o.licht[0]}" cy="${o.licht[1]}" r="${o.licht[2]}" fill="url(#sc)"/>` : ''}
+  <circle cx="${bx}" cy="${z1(by - hb * .5)}" r="${z1(hb * 2.4)}" fill="url(#bu)"/><g fill="#f7f2f0">${S}</g><circle cx="${mx}" cy="${my}" r="${z1(mr * 1.5)}" fill="#f7f2f0" opacity=".07"/><circle cx="${mx}" cy="${my}" r="${mr}" fill="#f7f2f0"/><circle cx="${mx}" cy="${my}" r="${mr}" fill="#e2d991" opacity=".35"/>
+  <path d="${huegel(b, u, u - g * 4.4, [[g * 1.5, g * 9, o.saat || 1], [g * .5, g * 3.7, 2]])}" fill="#719c9f" opacity="${o.berg ?? .3}"/>
+  <path d="M${z1(bx - hb * 9)} ${u}C${z1(bx - hb * 5)} ${u} ${z1(bx - hb * 3.4)} ${z1(by + hb * .5)} ${z1(bx - hb * 1.1)} ${z1(by + hb * .1)}Q${z1(bx)} ${z1(by - hb * .08)} ${z1(bx + hb * 1.1)} ${z1(by + hb * .1)}C${z1(bx + hb * 3.4)} ${z1(by + hb * .5)} ${z1(bx + hb * 5)} ${u} ${z1(bx + hb * 9)} ${u}Z${B}" fill="#246467"/><path d="${RUINE}" transform="${wo}" fill="#246467"/><path d="${RUINE_F}" transform="${wo}" fill="#e2d991"/>
+  <path d="${huegel(b, u, u - g * (o.vorn || 2.3), [[g * .8, g * (o.lang || 6), 4 + (o.saat || 1)], [g * .3, g * 2.3, 1]])}" fill="#334048" opacity="${o.dunkel ?? .5}"/>
+  <path d="${H1}" fill="#334048" opacity=".62"/><path d="${F1}" fill="#e2d991" opacity=".75"/>
+  <path d="${H2}${T2}" fill="#334048"/><path d="${F2}" fill="#e2d991"/>
+  <rect y="${u - .5}" width="${b}" height="${h - u + .5}" fill="#246467"/><rect y="${u}" width="${b}" height="${h - u}" fill="url(#wa)"/>
+  <path d="${W1}" stroke="#9bd9d9" stroke-width="${z1(st)}" opacity=".4"/><path d="${W2}" stroke="#e2d991" stroke-width="${z1(st)}" opacity=".85"/>
+  <path d="M0 ${u - 1}H${e + g * 6}Q${e + g * 5} ${z1(u + g * .5)} ${e} ${z1(u + g * .7)}H0ZM${b} ${u - 1}V${z1(u + g * .7)}H${b - e}Q${b - e - g * 5} ${z1(u + g * .5)} ${b - e - g * 6} ${u - 1}Z${T}" fill="#334048"/>
+  ${o.haus ? `<path d="M${o.haus[0] - g * 3.5} ${u + g * .9}Q${o.haus[0] - g} ${u - g * .2} ${o.haus[0]} ${u - g * .3}H${o.haus[1]}Q${o.haus[1] + g} ${u - g * .2} ${o.haus[1] + g * 3.5} ${u + g * .9}Z" fill="#334048"/>` : ''}</svg>`;
+}
+
+/* Ausschnitte für die App. Quer ist das Bild breiter als der Fernseher (rand), damit es auch in breiten Fenstern reicht. Der Bildschirm verankert alles unten, darum zählt der Abstand von dort. */
+const ORTE = {
+  spiel: [1720, 900, { g: 24, ufer: 868, burg: [1138, 628, .86], mond: [1070, 444, 27], haus: [625, 1095], licht: [860, 640, 400], rand: 220, saat: 7, vorn: 7.2, lang: 11, berg: .16, dunst: .08, burglicht: .08, dunkel: .62, glanz: .16 }],
+  vor: [1720, 900, { g: 24, ufer: 868, burg: [824, 660, .9], mond: [1416, 470, 27], haus: [890, 1460], licht: [1175, 640, 420], rand: 220, saat: 7, vorn: 6, lang: 11, berg: .16, dunst: .16, burglicht: .13, dunkel: .62, glanz: .16 }],
+  ende: [1720, 900, { g: 24, ufer: 868, burg: [682, 640, .66], mond: [1128, 460, 27], haus: [720, 1140], licht: [930, 640, 420], rand: 220, saat: 7, vorn: 6, lang: 11, berg: .16, dunst: .08, burglicht: .05, dunkel: .62, glanz: .1 }],
+  hoch: [460, 900, { g: 16, ufer: 876, burg: [408, 612, .52], mond: [37, 598, 14], haus: [40, 420], licht: [230, 690, 270], saat: 11, berg: .2, dunst: .3, glanz: .16 }],
+  breit: [900, 1100, { g: 21, ufer: 1076, burg: [742, 846, .95], mond: [652, 806, 20], haus: [300, 600], licht: [450, 880, 380], saat: 11, berg: .2, dunst: .24, vorn: 3, glanz: .12 }],
+  start: [460, 700, { g: 16, ufer: 678, burg: [386, 556, .74], mond: [408, 380, 18], haus: [120, 340], licht: [230, 590, 230], saat: 11, berg: .25, dunst: .35 }],
+  band: [460, 420, { g: 14, ufer: 396, burg: [356, 352, .58], mond: [230, 236, 14], licht: [230, 330, 230], saat: 5, dunst: .3, berg: .25, tief: 0, glanz: .14 }]
+};
+const landBild = {};
+const land = k => (landBild[k] ??= `url("data:image/svg+xml,${encodeURIComponent(landschaft(...ORTE[k])).replace(/'/g, '%27')}")`);
+
+/* =====================================================================
    HAUS: der Club im Querschnitt. Führt ein Team in einem Raum, geht dort
    das Licht in seiner Farbe an.
    ===================================================================== */
@@ -1791,7 +1882,7 @@ function hausSvg(besitz = {}, o = {}) {
       `<path class="wand" d="${wand}" fill="${f.wand}"/><path class="licht" d="${licht}" fill="${f.licht}"/><g class="ger" color="${f.ger}" fill="currentColor">${lamp}${EINRICHTUNG[a]}</g>` +
       (o.text === false ? '' : `<text class="rname" x="${text[0]}" y="${text[1]}" font-size="31" font-weight="600" fill="${f.text}">${n}</text>`) + '</g>';
   };
-  return `<svg class="haus" viewBox="20 16 680 574" ${o.klick ? 'role="group"' : 'role="img"'} aria-label="${esc(o.titel || 'Der Club als Haus. Wo ein Team führt, brennt Licht in seiner Farbe.')}" font-family="Jost, Futura, sans-serif" ${o.xmlns ? 'xmlns="http://www.w3.org/2000/svg" width="1360" height="1148"' : ''}>` +
+  return `<svg class="haus" viewBox="20 16 680 574" preserveAspectRatio="xMidYMax" ${o.klick ? 'role="group"' : 'role="img"'} aria-label="${esc(o.titel || 'Der Club als Haus. Wo ein Team führt, brennt Licht in seiner Farbe.')}" font-family="Jost, Futura, sans-serif" ${o.xmlns ? 'xmlns="http://www.w3.org/2000/svg" width="1360" height="1148"' : ''}>` +
     `<path d="M36 590V202L360 26L684 202V590Z" fill="#f7f2f0"/><path d="M520 66h44v80h-44z" fill="#f7f2f0"/>${[...REIHE].sort((a, b) => (b === "k") - (a === "k")).map(raum).join('')}</svg>`;
 }
 /* Vorhandenes Haus auf neuen Stand bringen. Nur Räume, die sich ändern, bewegen sich. */
@@ -2449,7 +2540,7 @@ function heute(r, ich) {
   };
   return `<div class="sp-duo"><div class="duo">${duo(r.heute, 'heute', 'h')}</div></div>
   ${fortschritt(r, ich, e, bonus)}
-  ${D.brauchtCode() ? tagKnopf() : ''}
+  ${D.brauchtCode() ? tagKnopf() : ''}${bildKnopf(r, ich)}
   <div class="mein">
     <button type="button" class="dach ${bonus ? 'an' : ''}" data-tu="kurs" aria-label="${bonus ? `Bonus geholt, ${pkt(3 * x)}` : `Bonus: ${offen.k ? 'Kurs: ' + wartet() : 'Alle drei oder ein Kurs'}, ${pkt(3 * x)}`}"><svg viewBox="0 0 350 104" aria-hidden="true"><path d="M0 104V98L175 2L350 98V104Z" fill="#f7f2f0"/><path d="M26 97L175 15L324 97Z" fill="${bonus ? FARBE[t].wand : '#334048'}"/>${bonus ? `<path d="M175 22L262 97H88Z" fill="${FARBE[t].licht}"/>` : ''}</svg><span class="tx"><b>+${3 * x}</b>${bonus ? 'Bonus geholt' : offen.k ? 'Kurs: ' + wartet() : 'Alle drei oder ein Kurs'}</span></button>
     ${M.map(m => `<div class="stock ${m.opt.length > 1 && !m.gewaehlt ? 'zwei' : ''}">${(m.gewaehlt ? [m.aktiv || m.opt[0]] : m.opt).map(o => zimmer(m, o)).join('')}${m.opt.length > 1 && !m.gewaehlt ? '<span class="oder">oder</span>' : ''}</div>`).join('')}
@@ -2596,8 +2687,9 @@ function profil(r, ich) {
     : `<div class="block"><h2 style="font-size:27px">${esc(ich.n)}</h2><p style="color:var(--mint)">${esc(teamName(t))}, ${pkt(p)}</p><p style="margin:14px 0 8px;font-weight:600">Wähl deine Figur</p><div class="duo">${[['Weiblich', '0,1,1,1,0,'], ['Männlich', '1,1,0,0,0,']].map(([n, f]) => `<button type="button" data-tu="figurneu" data-f="${f}" style="border:0;border-radius:6px;background:${FARBE[t].wand};color:var(--nacht);font-weight:600;padding:12px 8px 10px;display:grid;justify-items:center;gap:6px">${figurSvg(figurLies(f), t, 1).replace('class="figur"', 'class="figur" style="height:150px"')}${n}</button>`).join('')}</div></div>`;
   return `${oben}
   <div class="lvl t${t}"><p><b>Level ${l}: ${LEVEL[l - 1][1]}</b><span>${nx ? `noch ${nx[0] - p}` : 'Höchstes Level'}</span></p><div class="bal"><i style="width:${nx ? Math.round(((p - von) / (nx[0] - von)) * 100) : 100}%"></i></div></div>
+  ${bildKnopf(r, ich)}
   <div class="block"><h2>Abzeichen</h2><div class="fenster">${A.map(([n, an, was], i) => `<button type="button" class="${an ? 'an t' + t : ''}" data-tu="abzeichen" data-i="${i}" aria-label="${n}, ${an ? 'geschafft' : 'noch offen'}: ${was}"><i>${zeichen(i)}${an ? `<em>${SYM.haken}</em>` : ''}</i>${n}</button>`).join('')}</div></div>
-  <div class="extra"><button class="breit" type="button" data-tu="verlauf" aria-label="Punkteverlauf, ${pkt(p)}"><span>Punkteverlauf</span><b>${p}</b></button>${bildKnopf(r, ich)}${r.tag > 7 ? '' : freundKnopf()}${kalKnopf(r, true)}</div>
+  <div class="extra"><button class="breit" type="button" data-tu="verlauf" aria-label="Punkteverlauf, ${pkt(p)}"><span>Punkteverlauf</span><b>${p}</b></button>${r.tag > 7 ? '' : freundKnopf()}${kalKnopf(r, true)}</div>
   ${freunde(ich).length ? `<div class="block"><h2>Deine Freunde</h2>${freundeListe(ich)}</div>` : ''}
   <div class="block"><h2>Dein Code</h2><div class="code"><strong>${codeSchoen(ich.code)}</strong><button class="link" type="button" data-tu="kopieren" data-text="Team-Duell, Spitzname ${esc(ich.n)}, Code ${codeSchoen(ich.code)}">Kopieren</button></div><p style="color:var(--mint);margin-top:2px">Damit kommst du auf jedem Handy zurück.</p><p class="konto"><button class="link" type="button" data-tu="umzug">Sichern oder umziehen</button><button class="link" type="button" data-tu="abmelden">Abmelden</button><button class="link" type="button" data-tu="kontoweg">Konto löschen</button></p></div>`;
 }
@@ -2641,14 +2733,14 @@ function ergebnis(r, ich) {
   const P = preiseFuer(D.T.cfg, r, ich.id), n = r.sp[ich.id]?.tage || 0, min = D.T.cfg.min || 3, meins = !r.sieger || r.sieger === ich.id[0];
   const bis = D.T.cfg.bis ? ` bis ${esc(D.T.cfg.bis)}` : '';
   return `<div class="wort sg">${r.sieger ? POKAL : ''}<h2>${r.sieger ? esc(teamName(r.sieger)) + ' gewinnt!' : 'Unentschieden!'}</h2></div><div class="sp-duo"><div class="duo">${duo(r.woche, 'nach sieben Tagen', 'w')}</div></div>
-  ${P.map(p => `<section class="gewinn"><p>${p.art}</p><h2>${esc(p.was)}</h2>${ich.aus?.[p.k] ? '<p style="font-weight:600">Abgeholt. Viel Spaß damit!</p>' : `<p>Hol ihn dir${bis} am Empfang ab. Zeig dort diesen Code:</p>${klappe('pc', ich.pc, ich.id[0], 'Preiscode ' + [...ich.pc].join(' '))}`}</section>`).join('')}
+  ${P.map(p => `<section class="gewinn"><p>${p.art}</p><h2>${esc(p.was)}</h2>${ich.aus?.[p.k] ? '<p style="font-weight:600">Abgeholt. Viel Spaß damit!</p>' : `<p>Hol ihn dir${bis} am Empfang ab. Zeig dort diesen Code:</p>${klappe('pc', ich.pc, ich.id[0], 'Preiscode ' + [...ich.pc].join(' '))}`}</section>`).join('')}${bildKnopf(r, ich)}
   <div class="wort" style="padding-top:18px"><p>${P.length ? '' : n < min ? `Für einen Preis waren ${min} Trainingstage nötig. Du hattest ${n}. Danke, dass du dabei warst!` : meins ? '' : 'Danke, dass du dabei warst!'}${n >= min && !D.T.cfg.aus ? ' Du bist in der Verlosung. Wer gewinnt, steht bald hier.' : ''}</p></div>
-  <div class="extra" style="padding-top:0">${bildKnopf(r, ich)}</div>
   <div class="block">${lebHaus(r, { text: false })}</div>`;
 }
 
 /* ---------- Wochenbild: das eigene Ergebnis zum Teilen, ab dem ersten Trainingstag ---------- */
-const bildKnopf = (r, ich) => (r.sp[ich.id]?.tage ? `<button class="breit" type="button" data-tu="wochenbild"><span>Dein Wochenbild</span><b>${SYM.teilen}</b></button>` : '');
+const STOBILD = '<svg viewBox="0 0 36 56" aria-hidden="true"><rect width="36" height="56" rx="5" fill="#334048"/><circle cx="27" cy="10" r="3.500" fill="#f7f2f0"/><path d="M6 42V27L18 18l12 9v15z" fill="#f7f2f0"/><path d="M9 29h8v5H9zM19 36h8v4h-8z" fill="#66cccc"/><path d="M19 29h8v5h-8zM9 36h8v4H9z" fill="#e3d568"/></svg>';
+const bildKnopf = (r, ich) => (r.sp[ich.id]?.tage ? `<button class="stk" type="button" data-tu="wochenbild" aria-label="Zeig deine Woche. Dein Wochenbild als Story posten">${STOBILD}<span><b>Zeig deine Woche</b>Dein Wochenbild als Story posten</span><svg class="pf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18L18 6M8 6h10v10"/></svg></button>` : '');
 AKT.wochenbild = async () => {
   const c = await wochenbild(D.stand(), D.konto), b = blatt(`<h2>Dein Wochenbild</h2><div class="wbild"></div><div class="akt"><button class="kn" type="button" data-tu="bildteilen">${bildTeilbar() ? 'Teilen' : 'Bild speichern'}</button></div>`, 'Dein Wochenbild');
   c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Bild mit deinen Trainingstagen, Bereichen und Punkten');
@@ -2827,7 +2919,7 @@ function zeigClub() {
   const sig = [phase, c.t.a, c.t.b, phase === 'spiel' ? r.tag : '', c.start, phase === 'ende' ? r.sieger + JSON.stringify(c.aus || 0) : ''].join('|');
   if (C.sig !== sig || !$('.tv')) {
     C.sig = sig; C.letzte = null;
-    w.innerHTML = `<main class="tv ${phase}${TEAMS.some(t => teamName(t).length > 12) ? ' lang' : ''}">${{ vor: clubVor, spiel: clubSpiel, ende: clubEnde }[phase](r, c)}<div class="tvk"><button type="button" data-tu="vollbild">Vollbild</button><button type="button" data-tu="clubaus">Abmelden</button></div></main><p class="dreh">Auf dem Fernseher und dem Tablet steht im Querformat alles nebeneinander.</p>`;
+    w.innerHTML = `<main class="tv ${phase}${TEAMS.some(t => teamName(t).length > 12) ? ' lang' : ''}" style='--lq:${land(phase)};--lh:${land('hoch')};--lb:${land('breit')}'>${{ vor: clubVor, spiel: clubSpiel, ende: clubEnde }[phase](r, c)}<div class="tvk"><button type="button" data-tu="vollbild">Vollbild</button><button type="button" data-tu="clubaus">Abmelden</button></div></main><p class="dreh">Auf dem Fernseher und dem Tablet steht im Querformat alles nebeneinander.</p>`;
     klappLauf(w);
     if (phase === 'ende') siegerLicht(r); else hausStand(w.querySelector('.haus'), r.besitz, c.t);
   }
@@ -3316,6 +3408,9 @@ function flaeche(b, h, f) {
   const Z = {
     c, x, b, h,
     kasten(l, o, w, hh, farbe) { x.fillStyle = farbe; x.fillRect(l, o, w, hh); },
+    tafel(l, o, w, hh, r, farbe) { x.fillStyle = farbe; rund(l, o, w, hh, r); },
+    /* Zeichen vom Team: Quadrat oder Kreis, um den Mittelpunkt */
+    zeichen(t, mx, my, g) { x.fillStyle = FARBE[t].wand; if (t === 'a') x.fillRect(mx - g / 2, my - g / 2, g, g); else { x.beginPath(); x.arc(mx, my, g / 2, 0, 7); x.fill(); } },
     /* Text, wird kleiner, bis er in die Breite passt */
     text(t, l, y, gr, farbe, { g = 600, art = 'left', breite = b - 2 * 60, schrift = 'Jost' } = {}) {
       t = String(t);
@@ -3339,6 +3434,7 @@ function flaeche(b, h, f) {
       const Zc = [...String(t)], kb = gr * (/[^\d ]/.test(t) ? .5 : .505), kh = gr * .84, l2 = gr * .035, ges = Zc.length * kb + (Zc.length - 1) * l2, r = gr * .045, sp = gr * .018;
       const [u, ob] = { a: ['#66cccc', '#9bd9d9'], b: ['#e3d568', '#e2d991'], '': ['#f7f2f0', '#ffffff'], d: ['#334048', '#246467'] }[tm || ''];
       let p = art === 'right' ? l - ges : art === 'center' ? l - ges / 2 : l;
+      if (Z.schatten) { x.fillStyle = Z.schatten; for (let i = 0; i < Zc.length; i++) rund(p + i * (kb + l2), o + kh / 2, kb, kh / 2 + gr * .032, [0, 0, r, r]); }
       for (const z of Zc) {
         x.fillStyle = ob; rund(p, o, kb, kh / 2, [r, r, 0, 0]);
         x.fillStyle = u; rund(p, o + kh / 2, kb, kh / 2, [0, 0, r, r]);
@@ -3484,70 +3580,91 @@ const SPRUCH = {
   mit: ['Welches Licht geht an?', 'Bring einen Freund mit.', 'Sieben Tage, dein Team.'],
   sieg: ['Danke an alle, die dabei waren!', 'Was für eine Woche!', 'Beide Teams waren stark.']
 };
-async function story(art, spruch) {
+/* Alle Storys stehen in derselben Nachtlandschaft. Oben und unten bleibt Luft für die Leisten von Instagram. */
+const zahlWort = (n, eins, viele) => (n === 1 ? eins : viele);
+async function storyGrund(o) {
   await schriftDa();
-  const Z = flaeche(1080, 1920, 1), r = D.stand(), c = D.T.cfg, s = spruch || SPRUCH[art][Math.max(0, r.tag - 1) % SPRUCH[art].length];
+  const Z = flaeche(1080, 1920, 1);
   Z.kasten(0, 0, 1080, 1920, GRUND);
-  await Z.marke(250);
+  Z.x.drawImage(await bildVon(landschaft(1080, 1920, { g: 46, burg: [905, o.ufer - 380, 1.9], mond: [975, 250, 42], saat: 9, dicht: 15000, nass: .22, tief: 0, dunst: .32, ...o })), 0, 0, 1080, 1920);
+  Z.grund = '#334048'; Z.schatten = '#334048';
+  await Z.marke(215);
+  return Z;
+}
+/* Teamname mit Zeichen, mittig über der Klappzahl */
+function storyTeam(Z, t, l, y, gr, breite) {
+  const n = teamName(t); let g = gr;
+  do { Z.x.font = `700 ${g}px Jost, Futura, sans-serif`; g -= 1; } while (Z.x.measureText(n).width > breite - g * 1.1 && g > 24);
+  g += 1;
+  const w = Z.x.measureText(n).width, k = g * .56, x0 = l - (w + k + g * .3) / 2;
+  Z.zeichen(t, x0 + k / 2, y - g * .34, k);
+  Z.text(n, x0 + k + g * .3, y, g, FARBE[t].name, { g: 700, breite: 999 });
+}
+/* Wochenstand als Balken mit Zahlen an beiden Enden */
+function storyWoche(Z, w, y) {
+  const l = 130, b = 820, a = Math.round((b - 8) * (w.a + 1) / (w.a + w.b + 2));
+  Z.text(w.a, l, y, 62, FARBE.a.name, { g: 700 }); Z.text('Woche', 540, y - 4, 44, '#fff', { art: 'center', g: 600 }); Z.text(w.b, l + b, y, 62, FARBE.b.name, { g: 700, art: 'right' });
+  Z.tafel(l, y + 26, a, 26, [13, 0, 0, 13], FARBE.a.wand); Z.tafel(l + a + 8, y + 26, b - a - 8, 26, [0, 13, 13, 0], FARBE.b.wand);
+}
+async function story(art, spruch) {
+  const r = D.stand(), c = D.T.cfg, s = spruch || SPRUCH[art][Math.max(0, r.tag - 1) % SPRUCH[art].length];
   if (art === 'mit') {
-    Z.text('Zwei Teams.', 540, 420, 118, '#fff', { art: 'center', g: 700, breite: 940 });
-    Z.text('Sieben Tage.', 540, 545, 118, '#fff', { art: 'center', g: 700, breite: 940 });
-    await Z.haus(BUNT, 110, 610, 860, true);
-    Z.kasten(0, 610 + 860 * 574 / 680, 1080, 1920, '#fff');
-    Z.text(s, 540, 1425, 58, NACHT, { art: 'center', g: 700, breite: 940 });
-    Z.text(r.tag < 1 ? `Start am ${startText()}` : 'Einstieg jederzeit möglich', 540, 1490, 44, LEISE, { art: 'center', g: 400, breite: 940 });
-    Z.text('Teilnahmebedingungen in der App', 540, 1542, 32, LEISE, { art: 'center', g: 400, breite: 940 });
+    const u = 1290, Z = await storyGrund({ ufer: u, haus: [130, 950], burg: [950, 880, 1.5], licht: [540, 960, 760], glanz: .26, ruhe: [u + 40, 1590] });
+    Z.text('Zwei Teams.', 540, 400, 124, '#fff', { art: 'center', g: 700, breite: 760 });
+    Z.text('Sieben Tage.', 540, 526, 124, '#fff', { art: 'center', g: 700, breite: 800 });
+    await Z.haus(BUNT, 130, u - 10 - 820 * 574 / 680, 820, true);
+    Z.text(s, 540, 1424, 60, '#fff', { art: 'center', g: 700, breite: 940 });
+    Z.text(r.tag < 1 ? `Start am ${startText()}` : 'Einstieg jederzeit möglich', 540, 1492, 46, '#fff', { art: 'center', g: 600, breite: 940 });
+    Z.text('Teilnahmebedingungen in der App', 540, 1550, 34, MINT, { art: 'center', g: 400, breite: 940 });
     return Z.c;                                              // darunter ist Platz für den Link-Sticker
   }
   if (art === 'tag') {                                       // die drei Missionen von heute, als Erinnerung
-    const M = missionen(c, r.tag), x = faktor(r.tag);
-    Z.text(r.tag === 7 ? 'Letzter Tag' : `Tag ${r.tag} von 7`, 540, 430, 120, '#fff', { art: 'center', g: 700, breite: 940 });
-    Z.absatz(s, 540, 520, 56, FARBE.b.name, 940, { art: 'center', g: 600 });
+    const u = 1660, Z = await storyGrund({ ufer: u, burg: [935, 1545, 1.5], licht: [540, 700, 800], glanz: .16 }), M = missionen(c, r.tag), x = faktor(r.tag);
+    Z.text(r.tag === 7 ? 'Letzter Tag' : `Tag ${r.tag} von 7`, 540, 400, 128, '#fff', { art: 'center', g: 700, breite: 780 });
+    Z.text(s, 540, 480, 56, FARBE.b.name, { art: 'center', g: 600, breite: 940 });
     for (const [i, m] of M.entries()) {
-      const o = 640 + i * 236, [, w, h] = BILD[m.opt[0].a], hoch = Math.min(120, 150 * h / w);
-      Z.kasten(70, o, 940, 212, '#f7f2f0');
-      await Z.bild(m.opt[0].a, 175 - hoch * w / h / 2, o + 106 - hoch / 2, hoch, PETROL, '#f7f2f0');
-      Z.text(m.opt[0].t, 290, o + 72, 48, NACHT, { g: 700, breite: 580 });
-      Z.text(BER[m.opt[0].a].n, 290, o + 114, 34, LEISE, { g: 400, breite: 580 });
-      if (m.opt[1]) Z.text(`oder ${auch(m.opt)}`, 290, o + 172, 36, NACHT, { g: 600, breite: 690 });
-      Z.text('+' + 2 * x, 980, o + 78, 60, PETROL, { art: 'right', g: 700 });
+      const o = 545 + i * 240, [, w, h] = BILD[m.opt[0].a], hoch = Math.min(100, 128 * h / w);
+      Z.tafel(70, o + 8, 940, 216, 28, '#334048'); Z.tafel(70, o, 940, 216, 28, '#f7f2f0'); Z.tafel(94, o + 24, 168, 168, 18, PETROL);
+      await Z.bild(m.opt[0].a, 178 - hoch * w / h / 2, o + 108 - hoch / 2, hoch, MINT, PETROL);
+      const zwei = m.opt[1], y = o + (zwei ? 74 : 100);
+      Z.text(m.opt[0].t, 292, y, 48, NACHT, { g: 700, breite: 540 });
+      Z.text(BER[m.opt[0].a].n, 292, y + 43, 35, LEISE, { g: 400, breite: 540 });
+      if (zwei) Z.text(`oder ${auch(m.opt)}`, 292, o + 176, 36, NACHT, { g: 600, breite: 690 });
+      Z.tafel(862, o + 26, 122, 74, 37, FARBE.b.wand); Z.text('+' + 2 * x, 923, o + 81, 52, NACHT, { art: 'center', g: 700 });
     }
-    Z.kasten(0, 1390, 1080, 530, '#fff');
-    Z.text(`Alle drei geschafft: +${3 * x}`, 540, 1475, 50, NACHT, { art: 'center', g: 700, breite: 940 });
-    Z.text(`Heute ${r.heute.a} zu ${r.heute.b}, Woche ${r.woche.a} zu ${r.woche.b}`, 540, 1540, 40, LEISE, { art: 'center', g: 400, breite: 940 });
+    Z.tafel(190, 1292, 700, 96, 48, FARBE.b.wand);
+    Z.text(`Alle drei geschafft: +${3 * x}`, 540, 1357, 50, NACHT, { art: 'center', g: 700, breite: 640 });
+    Z.text(`Heute ${r.heute.a} zu ${r.heute.b}, Woche ${r.woche.a} zu ${r.woche.b}`, 540, 1450, 42, '#fff', { art: 'center', g: 600, breite: 760 });
     return Z.c;
   }
-  const sieg = art === 'sieg', W = sieg ? r.woche : r.heute, w = r.sieger;
-  Z.text(sieg ? (w ? teamName(w) : 'Unentschieden!') : r.tag === 7 ? 'Letzter Tag' : `Tag ${r.tag} von 7`, 540, 430, sieg ? 150 : 120, sieg && w ? FARBE[w].name : '#fff', { art: 'center', g: 700, breite: 940 });
-  if (sieg && w) Z.text('gewinnt!', 540, 550, 110, '#fff', { art: 'center', g: 700 });
-  const y = sieg ? 700 : 590, st = stellen(W.a, W.b), gr = Math.min(290, 430 / (st * .505 + (st - 1) * .035));
-  for (const [t, l] of [['a', 300], ['b', 780]]) { Z.text(teamName(t), l, y, 58, FARBE[t].name, { art: 'center', g: 700, breite: 430 }); Z.klapp(karten(W[t], st).join(''), l, y + 30, gr, t, 'center'); }
-  const hy = y + 390, hb = sieg ? 640 : 720;
-  await Z.haus(sieg ? hausFarben({ ...r, tag: 8 }) : r.besitz, 540 - hb / 2, hy, hb, false);
-  const u = hy + hb * 574 / 680;
-  Z.kasten(0, u, 1080, 1920 - u, '#fff');
-  Z.absatz(s, 540, u + 92, 60, NACHT, 900, { art: 'center', g: 700 });
-  if (!sieg) Z.text(`Woche ${r.woche.a} zu ${r.woche.b}`, 540, u + 165 - (0), 44, LEISE, { art: 'center', g: 400 });
+  const sieg = art === 'sieg', W = sieg ? r.woche : r.heute, w = r.sieger, u = 1450, hb = sieg ? 660 : 740;
+  const Z = await storyGrund({ ufer: u, haus: [540 - hb / 2 + 15, 540 + hb / 2 - 15], burg: [940, 1130, 1.35], licht: [540, 1130, 720], glanz: sieg && w ? .34 : .24, farbe: sieg && w ? FARBE[w].name : '', ruhe: [u + 40, 1730] });
+  const y = sieg ? 620 : 530, st = stellen(W.a, W.b), gr = Math.min(sieg ? 230 : 270, 400 / (st * .505 + (st - 1) * .035));
+  if (sieg) {
+    Z.text(w ? teamName(w) : 'Unentschieden!', 540, 400, 150, w ? FARBE[w].name : '#fff', { art: 'center', g: 700, breite: 760 });
+    if (w) { Z.x.font = '700 92px Jost, Futura, sans-serif'; const b = Z.x.measureText('gewinnt!').width, l = 540 - (b + 130) / 2; Z.x.drawImage(await bildVon(POKAL.replace('<svg class="pokal"', `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" color="${FARBE[w].wand}" style="--w:#334048"`)), l, 432, 100, 100); Z.text('gewinnt!', l + 130, 514, 92, '#fff', { g: 700 }); }
+  } else Z.text(r.tag === 7 ? 'Letzter Tag' : `Tag ${r.tag} von 7`, 540, 400, 124, '#fff', { art: 'center', g: 700, breite: 900 });
+  for (const [t, l] of [['a', 275], ['b', 805]]) { storyTeam(Z, t, l, y, 60, 440); Z.klapp(karten(W[t], st).join(''), l, y + 28, gr, t, 'center'); }
+  await Z.haus(sieg ? hausFarben({ ...r, tag: 8 }) : r.besitz, 540 - hb / 2, u - 10 - hb * 574 / 680, hb, !sieg);
+  Z.text(s, 540, u + 118, 62, '#fff', { art: 'center', g: 700, breite: 940 });
+  if (sieg) Z.text('Danke an alle, die dabei waren', 540, u + 186, 44, MINT, { art: 'center', g: 400, breite: 900 });
+  else storyWoche(Z, r.woche, u + 212);
   return Z.c;
 }
 
 /* ---------- Wochenbild für Mitglieder: entsteht im Handy, nur Haus und Zahlen ---------- */
+const WB = { l: 160, o: 530, b: 760 };                        // Platz vom Haus, auch für die Prüfung
 async function wochenbild(r, ich) {
-  await schriftDa();
-  const Z = flaeche(1080, 1920, 1), t = ich.id[0], x = r.sp[ich.id] || { pt: 0, tage: 0 }, B = bereicheVon(eintraege(D.T, ich.id, Math.min(r.tag, 7), LIVE ? 0 : D.jetzt()));
-  Z.kasten(0, 0, 1080, 1920, GRUND);
-  await Z.marke(250);
-  Z.text('Meine Woche', 540, 420, 122, '#fff', { art: 'center', g: 700, breite: 940 });
-  Z.text(`${ich.n}, ${teamName(t)}`, 540, 494, 50, FARBE[t].name, { art: 'center', g: 600, breite: 940 });
-  await Z.haus(Object.fromEntries(B.map(a => [a, t])), 150, 540, 780, true);
-  const u = 540 + 780 * 574 / 680;
-  Z.kasten(0, u, 1080, 1920 - u, '#fff');
-  Z.grund = '#fff';
+  const t = ich.id[0], x = r.sp[ich.id] || { pt: 0, tage: 0 }, B = bereicheVon(eintraege(D.T, ich.id, Math.min(r.tag, 7), LIVE ? 0 : D.jetzt())), u = WB.o + Math.round(WB.b * 574 / 680) + 10;
+  const Z = await storyGrund({ ufer: u, haus: [WB.l + 15, WB.l + WB.b - 15], burg: [955, 830, 1.2], licht: [540, 820, 700], glanz: .32, farbe: FARBE[t].name, ruhe: [u + 40, 1640] });
+  Z.text('Meine Woche', 540, 400, 128, '#fff', { art: 'center', g: 700, breite: 940 });
+  Z.text(`${ich.n}, ${teamName(t)}`, 540, 480, 60, FARBE[t].name, { art: 'center', g: 700, breite: 900 });
+  await Z.haus(Object.fromEntries(B.map(a => [a, t])), WB.l, WB.o, WB.b, true);
   [[x.tage, 'Trainingstag', 'Trainingstage'], [B.length, 'Bereich', 'Bereiche'], [x.pt, 'Punkt', 'Punkte']].forEach(([n, eins, viele], i) => {
-    Z.klapp(n, 210 + i * 330, u + 56, 170, t, 'center');
-    Z.text(n === 1 ? eins : viele, 210 + i * 330, u + 256, 42, NACHT, { art: 'center', g: 600, breite: 300 });
+    Z.klapp(n, 210 + i * 330, u + 88, 200, t, 'center');
+    Z.text(zahlWort(n, eins, viele), 210 + i * 330, u + 322, 46, '#fff', { art: 'center', g: 600, breite: 310 });
   });
-  Z.text(r.tag <= 7 ? `Tag ${r.tag} von 7` : !r.sieger ? 'Unentschieden!' : r.sieger === t ? `${teamName(t)} gewinnt!` : 'Was für eine Woche!', 540, u + 356, 58, NACHT, { art: 'center', g: 700, breite: 940 });
+  Z.text(r.tag <= 7 ? `Tag ${r.tag} von 7` : !r.sieger ? 'Unentschieden!' : r.sieger === t ? `${teamName(t)} gewinnt!` : 'Was für eine Woche!', 540, u + 434, 60, FARBE.b.name, { art: 'center', g: 700, breite: 940 });
   return Z.c;
 }
 /* Bild teilen, wo das Handy es kann, sonst speichern */
@@ -3659,6 +3776,7 @@ if (imNetz && isSecureContext && 'serviceWorker' in navigator) navigator.service
   document.documentElement.dataset.v = sicht;
   if (LIVE) zeig();                                          // erst das Haus, dann die Daten
   if (LIVE && H.scan && merk.lies(K_ICH)) toast(`${scanName(H.scan)} erkannt. Einen Moment …`, 12e3);
+  for (const k of ['start', 'band']) document.documentElement.style.setProperty('--l' + k, land(k));
   D.hoerer.push(() => zeig(true));
   await Quelle.start();
   if (LIVE && ((/club|nord/.test(sicht) && merk.lies(K_CLUB)) || D.personal)) Live.zuschauen();
