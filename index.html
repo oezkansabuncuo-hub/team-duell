@@ -466,6 +466,22 @@ body{hyphens:auto;overflow-wrap:break-word}
 .stab header .br{flex-wrap:wrap}.stab .wo{order:3;flex:1 0 100%;padding-left:12px}.stab header{position:static!important}.stab .br{padding-inline:16px}.kn.auto{min-width:0;width:100%}.kachel{padding:12px}
 }
 
+/* ---------- Auswertung ---------- */
+.awkopf{display:flex;flex-wrap:wrap;gap:4px 0;font-size:15px;color:var(--leise);overflow:hidden}.awkopf span{padding:0 14px 0 14px;border-left:2px solid var(--creme);margin-left:-16px;margin-right:16px}.aw>h2{margin:6px 0 12px;font-size:30px}
+.rolle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 14px;font-size:16px}.rolle span{margin-right:4px}
+.rolle button,.unter button{border:2px solid var(--rand);background:#fff;color:var(--nacht);border-radius:6px;min-height:44px;padding:6px 14px;font-weight:600}.rolle button{padding-inline:12px;font-size:16px}
+.unter{display:flex;flex-wrap:wrap;gap:8px}.unter button{font-size:17px}.unter button[aria-pressed=true],.rolle button[aria-pressed=true]{background:var(--petrol);border-color:var(--petrol);color:#fff}
+.aw .zahlen>div:first-child{background:var(--mint)}.aw .zahlen b{overflow-wrap:anywhere}.zahlen.geld b{font-size:clamp(20px,2.500vw,28px);line-height:1.2}
+.stab .th{border:1px solid var(--linie);border-radius:8px;padding:18px 20px 20px;margin-top:16px}.th h3{font-size:21px;line-height:1.2;margin-bottom:10px}.th .klein{margin-top:10px}.th .pl .z{text-align:right;font-variant-numeric:tabular-nums}.th .pl .z svg{display:inline-block;width:20px;height:20px;margin-right:6px;vertical-align:-3px;color:var(--petrol)}.th .pl .pt{margin-right:6px}.th details{margin-top:4px}
+.zwei2{display:grid;gap:0 16px}.zwei2>*{min-width:0}
+.saeulen{display:flex;gap:8px;align-items:flex-end}.saeulen li{flex:1;min-width:0;position:relative;text-align:center;font-size:15px}.saeulen b{display:block;font-size:18px}.saeulen i{display:block;margin:4px auto 6px;width:72%;background:var(--petrol);border-radius:3px 3px 0 0;border-bottom:2px solid var(--tinte)}
+.stab2{display:grid;gap:9px}.stab2 li{display:grid;grid-template-columns:minmax(0,1fr) auto 64px;gap:2px 10px;line-height:1.25}.stab2 .z{font-weight:700}.stab2 .z,.stab2 .q{text-align:right;font-variant-numeric:tabular-nums}.stab2 i{grid-column:1/-1;height:8px;background:var(--hell);border-radius:4px;overflow:hidden}.stab2 u{display:block;height:100%;background:var(--petrol);border-radius:4px}
+.kasse{display:grid;gap:14px;margin-bottom:12px;align-items:end}
+@media (min-width:760px){.zwei2{grid-template-columns:1fr 1fr}.kasse{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:560px){.stab .th{padding:16px 14px 18px}}
+@media (max-width:300px){.stab .th{padding:14px 10px}.saeulen{gap:3px}.saeulen li{font-size:13px}.saeulen b{font-size:15px}.stab2 li{grid-template-columns:minmax(0,1fr) auto}.stab2 .q{grid-column:1/-1;text-align:left;grid-row:2}.unter button{flex:1 0 100%}}
+.rolle+.klein{margin:-6px 0 14px}
+
 </style>
 </head>
 <body>
@@ -495,6 +511,9 @@ const BER = {
   k: { n: 'Kurse', zusatz: true, west: true, info: 'Zusammen trainieren, mit Trainer. Die Termine stehen im Kursplan.', extra: 'Zusatzbuchung nötig, nur in Club A West. Bei Hansefit und Epassi dabei.' }
 };
 const REIHE = ['b', 'e', 'h', 'u', 'c', 'f', 'k'];
+/* In welchem Club? w = West, n = Nord, leer = nicht bekannt. Functional und Kurse gibt es nur in West. */
+const CLUBS = { w: 'Club A West', n: 'Club A Nord' };
+const clubFuer = (a, o) => (BER[a]?.west ? 'w' : CLUBS[o] ? o : '');
 /* Für alle machbar: ohne Zusatzbuchung und in beiden Clubs */
 const fuerAlle = a => !!BER[a] && !BER[a].zusatz && !BER[a].west;
 
@@ -992,9 +1011,17 @@ function beispiel(saat = 6184) {
     T.konto[c] = { id: pid, n, pc };
     T.geheim.pid[pid] = { c, p: pc };
   });
+  // Club je Scan, ebenfalls erfunden: Jeder hat einen Stammclub, ein paar trainieren in beiden, manche tippen nur das Codewort ein
+  T.ort = {};
+  for (const d in T.l) for (const p in T.l[d]) { const n = +p.slice(4), e = T.l[d][p]; let i = 0; for (const s of [...SLOTS, 'k']) if (e[s]) { const o = beispielOrt(n, +d.slice(1), i++, e[s].a); if (o) ((T.ort[d] = T.ort[d] || {})[p] = T.ort[d][p] || {})[s] = o; } }
+  ['w', 'n', 'w', '', 'w', 'n'].forEach((o, i) => { if (o) T.gast['gast' + (i + 1)].o = o; });
+  // Ein kurzer Abstand zwischen zwei Scans, damit die Spielprüfung etwas zu zeigen hat
+  const eng = Object.values(T.l.d2).find((e, i) => i && missionenAn(e) >= 2 && !e.k && SLOTS.every(s => !e[s] || e[s].t < demoZeit(cfg, 2) - 36e5));
+  if (eng) { const [x, y] = SLOTS.filter(s => eng[s]).sort((s, q) => eng[s].t - eng[q].t); eng[y].t = eng[x].t + 95e3; }
   T.demo = { jetzt: demoZeit(cfg, 4) };
   return T;
 }
+const beispielOrt = (n, d, i, a) => ((n * 7 + d * 3 + i) % 11 === 0 ? clubFuer(a, '') : clubFuer(a, (n * 5) % 9 < 5 !== ((n + d) % 13 === 0) ? 'w' : 'n'));
 /* Gespielte Uhrzeit: Tag 1 bis 7 am späten Nachmittag, 0 = vor dem Start, 8 = nach dem Ende */
 function demoZeit(cfg, tag) {
   if (tag < 1) return cfg.g.d1.a - 3 * 864e5 + 17.5 * 36e5;
@@ -1024,6 +1051,8 @@ function weitererEintrag(T) {
   const a = m.b ? w[s] || (Math.random() < 0.5 ? m.a : m.b) : m.a;
   if (m.b) w[s] = a;
   (L[p] = L[p] || {})[s] = { a, t };
+  const o = beispielOrt(+p.slice(4), +k.slice(1), SLOTS.indexOf(s), a);
+  if (o) (((T.ort = T.ort || {})[k] = T.ort[k] || {})[p] = T.ort[k][p] || {})[s] = o;
   return t;
 }
 
@@ -1032,9 +1061,11 @@ function weitererEintrag(T) {
    Sie laufen auf dem Server. So kann niemand Punkte ohne Codewort oder
    Tagescode buchen, Codes auslesen oder fremde Konten ändern.
    ===================================================================== */
-const PERSONAL_MAIL = 'personal@example.com';
+const PERSONAL_MAIL = 'personal@example.com', LEITUNG_MAIL = 'leitung@example.com';
 const REGELN = (() => {
-  const team = `auth != null && auth.token.email === '${PERSONAL_MAIL}'`;
+  /* Trainer dürfen alles außer den Finanzen. Darum steht das Recht an jedem Zweig einzeln: Ein Recht ganz oben gälte auch für die Finanzen. */
+  const leitung = `auth != null && auth.token.email === '${LEITUNG_MAIL}'`, team = `(auth != null && (auth.token.email === '${PERSONAL_MAIL}' || auth.token.email === '${LEITUNG_MAIL}'))`;
+  const T = { '.read': team, '.write': team }, W = { '.write': team };
   const heute = "now >= root.child('cfg/g/' + $d + '/a').val() && now < root.child('cfg/g/' + $d + '/e').val()";
   const erlaubt = x => `(($s === 'k' && ${x} === 'k') || ($s !== 'k' && (${x} === root.child('cfg/mis/' + $d + '/' + $s + '/a').val() || ${x} === root.child('cfg/mis/' + $d + '/' + $s + '/b').val())))`;
   const konto = "root.child('geheim/pid/' + $p + '/c').val()";
@@ -1048,17 +1079,25 @@ const REGELN = (() => {
   const gilt = `root.child('schirm/' + root.child('geheim/schirm').val() + '/' + $d + '/' + ${buch("'da'")} + '`;
   return {
     rules: {
-      '.read': team,
-      '.write': team,
-      cfg: { '.read': true },
+      '.read': leitung,
+      '.write': leitung,
+      // Kosten und Beitrag: nur die Leitung, je Duell getrennt, in Cent
+      finanz: { '.read': leitung, '.write': leitung, $r: { $f: { '.validate': "($f === 'p' || $f === 'd' || $f === 's' || $f === 'b') && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000" } } },
+      cfg: { '.read': true, ...W },
       // Logo und Rechtliches: alle lesen, nur das Personal schreibt
-      seite: { '.read': true },
-      nick: { $k: {
+      seite: { '.read': true, ...W },
+      gast: T,
+      // In welchem Club? Schreiben geht nur zusammen mit dem Scan, lesen kann es nur das Personal.
+      ort: { ...T, $d: { $p: { $s: {
+        '.write': "!data.exists() && !root.child('l/' + $d + '/' + $p + '/' + $s).exists() && newData.parent().parent().parent().parent().child('l/' + $d + '/' + $p + '/' + $s + '/a').isString()",
+        '.validate': "newData.val() === 'w' || (newData.val() === 'n' && !newData.parent().parent().parent().parent().child('l/' + $d + '/' + $p + '/' + $s + '/a').val().matches(/^[uk]$/))"
+      } } } },
+      nick: { ...T, $k: {
         '.read': true,
         '.write': `${neuAn} || ${loescht("!newData.parent().parent().child('sp/' + data.val()).exists()")}`,
         '.validate': "newData.isString() && newData.parent().parent().child('sp/' + newData.val()).exists()"
       } },
-      sp: { '.read': true, $p: {
+      sp: { '.read': true, ...W, $p: {
         '.write': `(${neuAn} && newData.parent().parent().child('geheim/pid/' + $p + '/c').isString()) || ${loescht(`${konto} != null && !newData.parent().parent().child('konto/' + ${konto}).exists()`)}`,
         '.validate': "$p.length === 6 && $p.matches(/^[ab][a-z0-9]*$/) && newData.hasChild('n')",
         n: { '.validate': text(2, 16) },
@@ -1066,7 +1105,7 @@ const REGELN = (() => {
         g: { '.validate': 'newData.val() === 1' },
         $x: { '.validate': false }
       } },
-      konto: { $c: {
+      konto: { ...T, $c: {
         '.read': '$c.length === 8',
         // Löschen kann nur, wer den Code kennt, und nur zusammen mit dem Spieler dazu
         '.write': `${neuAn} || ${loescht("!newData.parent().parent().child('sp/' + data.child('id').val()).exists()")}`,
@@ -1088,7 +1127,7 @@ const REGELN = (() => {
         z: { $k: { '.validate': "newData.hasChildren(['d', 'w', 'pt', 'g', 't'])" } },
         $x: { '.validate': false }
       } },
-      geheim: { pid: { $p: {
+      geheim: { ...T, pid: { $p: {
         '.write': `${neuAn} || ${loescht("!newData.parent().parent().parent().child('konto/' + data.child('c').val()).exists()")}`,
         '.validate': "newData.hasChildren(['c', 'p']) && newData.parent().parent().parent().child('konto/' + newData.child('c').val() + '/id').val() === $p",
         c: { '.validate': 'newData.isString() && newData.val().length === 8' },
@@ -1098,10 +1137,10 @@ const REGELN = (() => {
         $x: { '.validate': false }
       } } },
       // Wer den Schlüssel eines Bildschirms kennt, sieht die Tagescodes. Den Schlüssel gibt es nur mit dem Passwort.
-      schirm: { $k: { '.read': '$k.length === 12', z: { $o: {
+      schirm: { ...T, $k: { '.read': '$k.length === 12', z: { $o: {
         '.write': "$k === root.child('geheim/schirm').val() && ($o === 'west' || $o === 'nord') && (!newData.exists() || newData.val() === now)"
       } } } },
-      l: { '.read': true, $d: { $p: {
+      l: { '.read': true, ...W, $d: { $p: {
         // Tagescode: einmal am Tag und nur, solange er gilt. s = später nachgereicht, das sieht das Personal.
         da: {
           '.write': ['!data.exists()', "newData.child('t').val() === now", heute, `${buch("'da'")}.length === 4`, `${gilt}/a').isNumber()`, `${uhrzeit} >= ${gilt}/a').val()`, `(${uhrzeit} < ${gilt}/e').val() || newData.child('s').val() === 1)`].join(' && '),
@@ -1130,6 +1169,7 @@ const REGELN = (() => {
           '.validate': "newData.hasChildren(['a', 't'])",
           a: { '.validate': text(1, 1) },
           t: { '.validate': 'newData.isNumber()' },
+          s: { '.validate': 'newData.val() === 1' },              // später nachgereicht, die Uhrzeit sagt dann nichts über das Training
           p: { '.validate': `newData.val() === 1 && ${team}` },
           $x: { '.validate': false }
         }
@@ -1152,7 +1192,7 @@ const merk = {
   lies(k) { try { const v = localStorage.getItem(k); return v === null ? null : JSON.parse(v); } catch (e) { return this.ersatz[k] ?? null; } },
   setz(k, v) { this.ersatz[k] = v; try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bleibt im Ersatz */ } }
 };
-const K_ICH = LIVE ? 'duell-ich' : 'duell-demo-ich', K_DEMO = 'duell-demo-5', K_CLUB = LIVE ? 'duell-club' : 'duell-demo-club', K_CACHE = 'duell-tage', K_STAND = 'duell-stand', K_WARTE = LIVE ? 'duell-warte' : 'duell-demo-warte', K_INTRO = LIVE ? 'duell-intro' : 'duell-demo-intro', K_SEITE = 'duell-seite', K_ORT = 'duell-ort', K_GERAET = LIVE ? 'duell-geraet' : 'duell-demo-geraet', K_KAL = LIVE ? 'duell-kalender' : 'duell-demo-kalender';
+const K_ICH = LIVE ? 'duell-ich' : 'duell-demo-ich', K_DEMO = 'duell-demo-6', K_CLUB = LIVE ? 'duell-club' : 'duell-demo-club', K_CACHE = 'duell-tage', K_STAND = 'duell-stand', K_WARTE = LIVE ? 'duell-warte' : 'duell-demo-warte', K_INTRO = LIVE ? 'duell-intro' : 'duell-demo-intro', K_SEITE = 'duell-seite', K_ORT = 'duell-ort', K_GERAET = LIVE ? 'duell-geraet' : 'duell-demo-geraet', K_ROLLE = LIVE ? 'duell-rolle' : 'duell-demo-rolle', K_KASSE = 'duell-demo-kasse', K_TEAMORT = LIVE ? 'duell-teamort' : 'duell-demo-teamort', K_KAL = LIVE ? 'duell-kalender' : 'duell-demo-kalender';
 
 class Hinweis extends Error {}               // Meldungen, die der Mensch lesen soll
 class OhneNetz extends Hinweis {}            // kein Empfang: Scans werden gemerkt statt verloren
@@ -1160,7 +1200,7 @@ class FehltCode extends Hinweis {}           // der Tagescode vom Bildschirm feh
 const KEIN_NETZ = 'Kein Empfang. Versuch es gleich noch einmal.';
 
 const D = {
-  T: { l: {}, sp: {} }, konto: null, netz: true, bereit: false, personal: false, hoerer: [],
+  T: { l: {}, sp: {} }, konto: null, netz: true, bereit: false, personal: false, leitung: false, hoerer: [],
   jetzt: () => (LIVE ? Date.now() : D.T.demo?.jetzt ?? Date.now()),
   tag: () => tagVon(D.T.cfg, D.jetzt()),
   stand: () => rechne(D.T, D.tag(), LIVE ? 0 : D.jetzt()),
@@ -1203,6 +1243,7 @@ const Demo = {
     addEventListener('storage', e => { if (e.key === K_DEMO && e.newValue) { D.T = JSON.parse(e.newValue); this.konto(); D.melde(); } });
     this.konto();
     D.personal = sessionStorageLies('duell-demo-personal') === '1';
+    D.leitung = merk.lies(K_ROLLE) !== 'team';                 // nur in der Demo umschaltbar
   },
   konto() { const c = merk.lies(K_ICH); D.konto = c && D.T.konto?.[c] ? { ...D.T.konto[c], code: c } : null; },
   async schreib(patch) {
@@ -1225,7 +1266,7 @@ const Demo = {
   async kontoHolen(c) { return D.T.konto?.[c] || null; },
   async nickHolen(n) { if (!D.netz) throw new OhneNetz(KEIN_NETZ); return D.T.nick?.[nickSchluessel(n)] || ''; },
   async nickFrei(n) { return !(await this.nickHolen(n)); },
-  zuruecksetzen() { D.netz = true; for (const k of [K_WARTE, K_GERAET, K_KAL]) merk.setz(k, null); merk.setz(K_DEMO, null); merk.setz(K_ICH, null); D.T = beispiel(); merk.setz(K_DEMO, D.T); this.konto(); D.melde(); },
+  zuruecksetzen() { D.netz = true; D.leitung = true; for (const k of [K_WARTE, K_GERAET, K_KAL, K_ROLLE, K_KASSE, K_TEAMORT]) merk.setz(k, null); merk.setz(K_DEMO, null); merk.setz(K_ICH, null); D.T = beispiel(); merk.setz(K_DEMO, D.T); this.konto(); D.melde(); },
   zeit(ms) { D.T.demo.jetzt = ms; merk.setz(K_DEMO, D.T); D.melde(); }
 };
 function sessionStorageLies(k) { try { return sessionStorage.getItem(k); } catch (e) { return merk.ersatz['s' + k] ?? null; } }
@@ -1263,7 +1304,7 @@ const Live = {
     if (D.bereit) this.frist = 4e3;                           // der letzte Stand ist schon zu sehen: nicht lange warten
     try { await this.frische(); } catch (e) { D.netz = false; }
     this.frist = 8e3;
-    if (this.erneuern) { try { await this.schluessel(); await this.geheimes(); D.personal = true; } catch (e) { this.personalAus(); } }
+    if (this.erneuern) { try { await this.schluessel(); D.leitung = sessionStorageLies(K_ROLLE) === 'leitung'; await this.geheimes(); D.personal = true; } catch (e) { this.personalAus(); } }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.leise(); });
     setInterval(() => { if (!document.hidden) this.leise(); }, 9e4);
     setInterval(() => { if (!document.hidden && sicht === 'handy' && (!D.netz || Warte.heute().length)) this.leise(); }, 12e3);
@@ -1354,7 +1395,8 @@ const Live = {
       if (art === 'put') setze(D.T, { [p]: data });
       else setze(D.T, Object.fromEntries(Object.entries(data || {}).map(([k, v]) => [p + '/' + k, v])));
       D.T.l = D.T.l || {};
-      D.netz = true; D.bereit = true;
+      D.netz = true; D.bereit = true; D.z = Date.now();
+      if (D.personal && sicht === 'personal' && P.seite === 'stats') this.orte();
       this.namen(6e5).catch(() => {}).then(() => D.melde());
     };
     q.addEventListener('put', nimm('put'));
@@ -1383,14 +1425,23 @@ const Live = {
     if (!geheim) D.T.konto = {};
     D.melde();
   },
-  /* Personal meldet sich mit Passwort an. Das prüft der Server, nicht diese Seite. */
+  /* Personal meldet sich mit Passwort an. Das prüft der Server, nicht diese Seite. Leitung und Trainer haben eigene Zugänge. */
   async ausweis(pw) {
+    const wer = [['team', PERSONAL_MAIL], ['leitung', LEITUNG_MAIL]];
+    if (merk.lies(K_ROLLE) === 'leitung') wer.reverse();       // zuerst der Zugang, der hier zuletzt gepasst hat
+    let f;
+    for (const [rolle, mail] of wer) {
+      try { const j = await this.pruefPasswort(mail, pw); return { ...j, leitung: rolle === 'leitung' }; } catch (e) { if (e instanceof OhneNetz) throw e; if (!f || e.voll) f = e; }
+    }
+    throw f;
+  },
+  async pruefPasswort(mail, pw) {
     let r, j;
     try {
-      r = await fetch(`${DATENBANK.anmeldung || 'https://identitytoolkit.googleapis.com/v1'}/accounts:signInWithPassword?key=${encodeURIComponent(DATENBANK.key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: PERSONAL_MAIL, password: pw, returnSecureToken: true }) });
+      r = await fetch(`${DATENBANK.anmeldung || 'https://identitytoolkit.googleapis.com/v1'}/accounts:signInWithPassword?key=${encodeURIComponent(DATENBANK.key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail, password: pw, returnSecureToken: true }) });
       j = await r.json();
     } catch (e) { throw new OhneNetz(KEIN_NETZ); }
-    if (!r.ok) throw new Hinweis(/TOO_MANY/.test(j?.error?.message) ? 'Zu viele Versuche. Warte ein paar Minuten.' : 'Das Passwort stimmt nicht.');
+    if (!r.ok) { const voll = /TOO_MANY/.test(j?.error?.message); throw Object.assign(new Hinweis(voll ? 'Zu viele Versuche. Warte ein paar Minuten.' : 'Das Passwort stimmt nicht.'), { voll }); }
     return j;
   },
   /* Ein Bildschirm merkt sich nur den Schlüssel für die Tagescodes. Personal-Rechte bleiben nicht auf dem Gerät. */
@@ -1404,7 +1455,8 @@ const Live = {
   async personalAn(pw) {
     const j = await this.ausweis(pw);
     this.token = j.idToken; this.ablauf = Date.now() + (Number(j.expiresIn) - 120) * 1e3; this.erneuern = j.refreshToken;
-    sessionStorageSetz('duell-personal', j.refreshToken);
+    sessionStorageSetz('duell-personal', j.refreshToken); sessionStorageSetz(K_ROLLE, j.leitung ? 'leitung' : 'team');
+    D.leitung = j.leitung; merk.setz(K_ROLLE, j.leitung ? 'leitung' : 'team');
     await this.geheimes();
     if (!D.T.cfg) {                                  // Allererste Anmeldung: Duell anlegen
       const d = new Date(); d.setDate(d.getDate() + 14 + ((8 - d.getDay()) % 7));
@@ -1416,7 +1468,13 @@ const Live = {
     } else if (!D.T.geheim.schirm) await this.schreib(Tu.neuerSchirm(), { geheim: true });
     D.personal = true;
   },
-  personalAus() { D.personal = false; this.token = this.erneuern = ''; sessionStorageSetz('duell-personal', ''); delete D.T.geheim; delete D.T.gast; delete D.T.schirm; },
+  personalAus() { D.personal = D.leitung = false; this.token = this.erneuern = ''; this.ortZeit = 0; sessionStorageSetz('duell-personal', ''); sessionStorageSetz(K_ROLLE, ''); for (const k of ['geheim', 'gast', 'schirm', 'ort', 'finanz']) delete D.T[k]; },
+  /* Aus welchem Club kam ein Scan? Das sieht nur das Personal, und geladen wird es nur für die Auswertung. */
+  async orte(jetzt) {
+    if (!jetzt && Date.now() - (this.ortZeit || 0) < 1e4) return;
+    this.ortZeit = Date.now();
+    try { D.T.ort = (await this.ruf('ort', { geheim: true })) || {}; if (!jetzt) D.melde(); } catch (e) { /* bleibt beim letzten Stand */ }
+  },
   async schluessel() {
     if (this.token && Date.now() < this.ablauf) return this.token;
     if (!this.erneuern) throw new Hinweis('Bitte melde dich neu an.');
@@ -1432,6 +1490,7 @@ const Live = {
   },
   async geheimes() {
     const [g, f] = await Promise.all([this.ruf('geheim', { geheim: true }), this.ruf('gast', { geheim: true })]); D.T.geheim = g || {}; D.T.gast = f || {};
+    if (sicht === 'personal' && P.seite === 'stats') await this.orte(1);
     // Alle Codes der Woche sind groß und ändern sich selten: höchstens alle zehn Minuten holen, sonst nur die Lebenszeichen
     const k = g?.schirm;
     if (!k) return;
@@ -1540,7 +1599,7 @@ const Tu = {
     return this.buche(d, 'da', spaet ? { s: 1 } : {}, w, falsch);
   },
   /* Codewort oder QR-Code vom Schild einlösen. Gibt zurück, was es gebracht hat. */
-  async einloesen(a, codewort) {
+  async einloesen(a, codewort, ort, spaet) {
     const d = this.darf(), w = wort(codewort), falsch = 'Das Codewort stimmt nicht. Schau noch einmal auf das Schild.';
     if (!w) throw new Hinweis('Bitte gib das Codewort vom Schild ein.');
     const e = D.eintrag(), M = missionen(D.T.cfg, d, e, D.wahl());
@@ -1561,7 +1620,8 @@ const Tu = {
     // Mit Empfang entscheidet der Server: Ist ein Bildschirm ausgefallen, zählt das Schild auch so
     if (D.brauchtCode() && !(LIVE && D.netz)) throw new FehltCode('Jetzt fehlt noch der Tagescode vom Bildschirm.');
     const ew = s !== 'k' && M.find(x => x.s === s).opt.length > 1 && !D.wahl()?.[s];
-    return this.buche(d, s, { a }, w, falsch, ew ? { [`konto/${D.konto.code}/w/d${d}/${s}`]: a } : {});
+    const o = clubFuer(a, ort);
+    return this.buche(d, s, { a, ...(spaet ? { s: 1 } : {}) }, w, falsch, { ...(ew ? { [`konto/${D.konto.code}/w/d${d}/${s}`]: a } : {}), ...(o ? { [`ort/d${d}/${D.konto.id}/${s}`]: o } : {}) });
   },
   async figur(text) { await Quelle.schreib({ [`konto/${D.konto.code}/fig`]: text }); },
 
@@ -1579,7 +1639,7 @@ const Tu = {
     return { pid, code };
   },
   /* Punkte am Empfang eintragen. Der Nachweis bleibt das Codewort vom Schild, es gelten dieselben Regeln wie in der App. */
-  async eintragen(pid, codewort) {
+  async eintragen(pid, codewort, ort) {
     const h = this.heute(), w = wort(codewort), a = REIHE.find(x => D.T.geheim.codes[x] === w), c = D.T.geheim.pid[pid]?.c;
     if (!h) throw new Hinweis('Punkte gibt es nur an den sieben Tagen des Duells.');
     if (!w) throw new Hinweis('Bitte gib das Codewort vom Schild ein.');
@@ -1596,20 +1656,20 @@ const Tu = {
       if (m.gewaehlt && m.gewaehlt !== a) throw new Hinweis(`Heute ist schon ${BER[m.gewaehlt].n} gewählt. Wechseln geht nicht.`);
       s = m.s;
     }
-    const neu = { [`l/${h}/${pid}/${s}`]: { a, t: ZEIT, p: 1 } }, vor = tagPunkte(e, D.tag());
+    const o = clubFuer(a, ort), neu = { [`l/${h}/${pid}/${s}`]: { a, t: ZEIT, p: 1 }, ...(o ? { [`ort/${h}/${pid}/${s}`]: o } : {}) }, vor = tagPunkte(e, D.tag());
     if (D.T.cfg.tc && !e?.da) neu[`l/${h}/${pid}/da`] = { t: ZEIT, p: 1 };        // wer am Empfang steht, ist im Club
     await this.st(neu);
     const jetzt = D.T.l[h][pid];
     return { a, plus: tagPunkte(LIVE ? jetzt : bisJetzt(jetzt, D.jetzt()), D.tag()) - vor };
   },
   /* Freund war beim Probetraining. pid = hat die App schon, sonst nur Name. */
-  async warDa({ pid, name, von, tag }) {
+  async warDa({ pid, name, von, tag, ort }) {
     const h = this.heute(), d = tag ? 'd' + tag : h;            // nachträglich zählt es für den Tag, an dem der Freund trainiert hat
     if (!d) throw new Hinweis('Punkte gibt es nur an den sieben Tagen des Duells.');
     const g = pid || 'g' + zufall('abcdefghjkmnpqrstuvwxyz23456789', 7), n = pid ? D.name(pid) : nickSauber(name);
     if (n.length < 2) throw new Hinweis('Bitte trag einen Namen ein.');
     if (D.T.gast?.[g]?.d) throw new Hinweis('Dieses Probetraining ist schon bestätigt.');
-    const patch = { ['gast/' + g]: { ...(pid ? {} : { n }), d, ...(von ? { v: von } : {}) } };   // wer die App hat, steht schon mit Namen in sp
+    const patch = { ['gast/' + g]: { ...(pid ? {} : { n }), d, ...(von ? { v: von } : {}), ...(CLUBS[ort] ? { o: ort } : {}) } };   // wer die App hat, steht schon mit Namen in sp
     if (von) patch[`l/${d}/${von}/f/${g}`] = d === h ? ZEIT : D.T.cfg.g[d].a + 12 * 36e5;
     if (d !== h) Object.assign(patch, this.neuRechnen());
     await this.st(patch);
@@ -1621,11 +1681,13 @@ const Tu = {
     while (D.T.sp[neu]) neu = tm + zufall('abcdefghjkmnpqrstuvwxyz23456789', 5);
     const { v, ...sp } = D.T.sp[p], patch = { ['sp/' + p]: null, ['sp/' + neu]: sp, ['geheim/pid/' + p]: null, ['geheim/pid/' + neu]: x, [`konto/${c}/id`]: neu, ['nick/' + nickSchluessel(sp.n)]: neu };
     for (const d in D.T.l) if (D.T.l[d]?.[p]) { patch[`l/${d}/${p}`] = null; patch[`l/${d}/${neu}`] = D.T.l[d][p]; }
+    for (const d in D.T.ort) if (D.T.ort[d]?.[p]) { patch[`ort/${d}/${p}`] = null; patch[`ort/${d}/${neu}`] = D.T.ort[d][p]; }
     for (const q in D.T.sp) if (D.T.sp[q].v === p) patch[`sp/${q}/v`] = null;
     return { neu, patch };
   },
   /* Einladung nachträglich zuordnen oder ändern. Gibt true zurück, wenn der Freund dafür das Team gewechselt hat. */
   async verknuepfen(g, von) {
+    if (LIVE) await Live.orte(1);                              // beim Umzug wandern auch die Orte mit
     const x = D.T.gast?.[g], app = !!D.T.sp?.[g], wechsel = app && von && von[0] !== g[0];
     if (g === von) throw new Hinweis('Niemand kann sich selbst einladen.');
     let ziel = g, patch = { ...this.neuRechnen() };
@@ -1663,6 +1725,8 @@ const Tu = {
     if (!ja && x.v && x.m && x.m !== 'spaeter') { Object.assign(patch, this.vermerk(x.v, +x.m.slice(1), 'j/' + g, grund), this.neuRechnen()); patch[`l/${x.m}/${x.v}/j/${g}`] = null; }
     await this.st(patch);
   },
+  /* In welchem Club war das Probetraining? */
+  gastOrt(g, o) { return this.st({ [`gast/${g}/o`]: CLUBS[o] ? o : null }); },
   async nichtDa(g, grund = 'Probetraining hat nicht stattgefunden') {
     const x = D.T.gast?.[g];
     if (!x) return;
@@ -1673,7 +1737,7 @@ const Tu = {
   },
   /* Punkte zurücknehmen. Bei Missionen darf man es danach mit dem richtigen Code noch einmal versuchen. */
   async zurueck(pid, d, s, grund) {
-    const c = D.T.geheim.pid[pid]?.c, patch = { [`l/d${d}/${pid}/${s}`]: null, ...this.vermerk(pid, d, s, grund), ...this.neuRechnen() };
+    const c = D.T.geheim.pid[pid]?.c, patch = { [`l/d${d}/${pid}/${s}`]: null, ...(s.includes('/') ? {} : { [`ort/d${d}/${pid}/${s}`]: null }), ...this.vermerk(pid, d, s, grund), ...this.neuRechnen() };
     if (s.includes('/')) { const [art, g] = s.split('/'); if (art === 'f') return this.nichtDa(g, grund); return this.mitglied(g, false, grund); }
     if (c) { patch[`konto/${c}/b/d${d}/${s}`] = null; patch[`konto/${c}/w/d${d}/${s}`] = null; }
     await this.st(patch);
@@ -1693,7 +1757,7 @@ const Tu = {
   async entfernen(pid) {
     const c = D.T.geheim.pid[pid]?.c, patch = { ['sp/' + pid]: null, ['nick/' + nickSchluessel(D.name(pid))]: null, ['geheim/pid/' + pid]: null, ...this.neuRechnen() };
     if (c) patch['konto/' + c] = null;
-    for (const d in D.T.l) if (D.T.l[d]?.[pid]) patch[`l/${d}/${pid}`] = null;
+    for (const d in D.T.l) if (D.T.l[d]?.[pid]) { patch[`l/${d}/${pid}`] = null; patch[`ort/${d}/${pid}`] = null; }
     await this.st(patch);
   },
   async auslosen() {
@@ -1711,7 +1775,7 @@ const Tu = {
   neuerSchirm() { const k = zufall(CODEZEICHEN, 12); return { 'geheim/schirm': k, ['schirm/' + k]: neueTagescodes() }; },
   async tagescodeNeu(d = D.tag()) { await this.st({ [`schirm/${D.T.geheim.schirm}/d${d}`]: tagesCodes() }); },
   schirmWeg(o) { return this.st({ [`schirm/${D.T.geheim.schirm}/z/${o}`]: null }); },
-  async allesLoeschen() { await this.st({ l: null, sp: null, nick: null, konto: null, gast: null, 'geheim/pid': null, 'geheim/aus': null, 'geheim/story': null, 'cfg/aus': null, 'cfg/r': zufall('abcdefghjkmnpqrstuvwxyz', 6), ['schirm/' + D.T.geheim.schirm]: neueTagescodes(), ...this.neuRechnen() }); }
+  async allesLoeschen() { await this.st({ l: null, ort: null, sp: null, nick: null, konto: null, gast: null, 'geheim/pid': null, 'geheim/aus': null, 'geheim/story': null, 'cfg/aus': null, 'cfg/r': zufall('abcdefghjkmnpqrstuvwxyz', 6), ['schirm/' + D.T.geheim.schirm]: neueTagescodes(), ...this.neuRechnen() }); }
 };
 
 /* =====================================================================
@@ -2012,7 +2076,7 @@ function figurSvg(a, tm, level) {
    ===================================================================== */
 const imNetz = /^https?:$/.test(location.protocol) && !window.claude && !/claude/.test(location.host);
 const SEITE = (imNetz ? location.origin + location.pathname : HEIMAT) + (DATENBANK.url && !LIVE ? '?demo' : '');
-const LINK = { mit: () => SEITE, einladung: p => SEITE + '#mit-' + p, schild: (a, w) => `${SEITE}#s-${a}-${w}`, tag: c => `${SEITE}#t-${c}`, ich: c => `${SEITE}#ich-${c}`, club: () => SEITE + '#club', nord: () => SEITE + '#nord', personal: () => SEITE + '#personal' };
+const LINK = { mit: () => SEITE, einladung: p => SEITE + '#mit-' + p, schild: (a, w, o) => `${SEITE}#s-${a}-${w}${o ? '-' + o : ''}`, tag: c => `${SEITE}#t-${c}`, ich: c => `${SEITE}#ich-${c}`, club: () => SEITE + '#club', nord: () => SEITE + '#nord', personal: () => SEITE + '#personal' };
 
 const $ = s => document.querySelector(s);
 const teamName = t => D.T.cfg?.t?.[t] || STANDARD.t[t];
@@ -2240,12 +2304,13 @@ const TEXTE = {
     <h2>Wer verantwortlich ist</h2><p>${anschrift()}</p><p>Telefon: ${telLink()}<br>E-Mail: ${mailLink()}</p>${x.dsb ? `<p>Datenschutz im Club: ${esc(x.dsb)}</p>` : ''}
     <h2>Was gespeichert wird</h2>${punkte([
       '<b>Dein Konto:</b> Spitzname, Team, Code, Preis-Code, Figur und wer dich eingeladen hat.',
-      '<b>Dein Training im Duell:</b> welchen Bereich du an welchem Tag und um welche Uhrzeit gescannt hast, ob der Scan ohne Empfang war oder am Empfang eingetragen wurde, welche Punkte es gab und warum welche zurückgenommen wurden.',
+      '<b>Dein Training im Duell:</b> welchen Bereich du an welchem Tag und um welche Uhrzeit gescannt hast, in welchem Club das Schild hängt (West oder Nord), ob der Scan ohne Empfang war oder am Empfang eingetragen wurde, welche Punkte es gab und warum welche zurückgenommen wurden.',
       '<b>Ohne Handy:</b> Dann meldet dich das Team an und trägt deine Punkte ein. Gespeichert wird dasselbe und dass du ohne Handy spielst.',
-      '<b>Freunde ohne App:</b> Name oder Spitzname, der Tag vom Probetraining und wer eingeladen hat. Das trägt das Team ein.',
+      '<b>Freunde ohne App:</b> Name oder Spitzname, der Tag und der Club vom Probetraining, wer eingeladen hat und ob daraus eine Mitgliedschaft wurde. Das trägt das Team ein.',
       '<b>Preise:</b> ob du gewonnen und deinen Preis abgeholt hast.'])}
     <p>Das brauchen wir, damit du mitspielen kannst (Art. 6 Abs. 1 Buchst. b DSGVO). Bei Freunden ohne App geht es um unser Interesse, die Punkte richtig zu vergeben (Art. 6 Abs. 1 Buchst. f DSGVO). Schreibst du uns, nutzen wir deine Angaben nur für die Antwort.</p>
-    <h2>Wer das sieht</h2><p>Spitzname, Team und Punkte sehen alle, die die App öffnen. Auf den Bildschirmen im Club stehen die besten Spieler und die letzten Scans mit Bereich. Technisch lassen sich auch die Uhrzeiten abrufen. Nimm deshalb nicht deinen vollen Namen. Deinen Code sieht nur das Team im Club.</p>
+    <p>Das Team wertet das Duell aus: wer an wie vielen Tagen trainiert hat, welche Missionen gut ankommen, wie viele Freunde kommen und ob Scans auffällig kurz hintereinander lagen. So können wir helfen und das nächste Duell besser machen. Das ist unser berechtigtes Interesse (Art. 6 Abs. 1 Buchst. f DSGVO). Punkte nimmt dabei nie ein Computer weg.</p>
+    <h2>Wer das sieht</h2><p>Spitzname, Team und Punkte sehen alle, die die App öffnen. Auf den Bildschirmen im Club stehen die besten Spieler und die letzten Scans mit Bereich. Technisch lassen sich auch die Uhrzeiten abrufen. Nimm deshalb nicht deinen vollen Namen. Deinen Code, den Club deiner Scans und die Auswertung sieht nur das Team im Club.</p>
     <h2>Wer die Technik stellt</h2>${punkte([
       '<b>GitHub</b> liefert die Seite aus: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA, und GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande. GitHub speichert dabei aus Sicherheitsgründen deine IP-Adresse.',
       '<b>Google Firebase</b> speichert die Daten vom Duell, in Belgien: Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google verarbeitet dabei deine IP-Adresse und die Kennung deines Browsers und hebt sie nach eigenen Angaben wenige Tage auf. Das Passwort vom Personal prüft Google in den USA.'])}
@@ -2804,7 +2869,7 @@ const Warte = {
     const gut = [], schlecht = [];
     for (const x of this.heute().sort((p, q) => (q.s === 'da') - (p.s === 'da'))) {
       if (x.a && D.brauchtCode() && (!LIVE || Date.now() - x.v < 3e5)) continue;   // ab und zu nachfragen, falls der Bildschirm ausgefallen ist
-      try { gut.push(await einloesen(x)); this.weg(x); } catch (e) {
+      try { gut.push(await einloesen(x, true)); this.weg(x); } catch (e) {
         if (e instanceof OhneNetz) break;
         if (e instanceof FehltCode) { this.merken(x); continue; }
         this.weg(x);
@@ -2828,7 +2893,7 @@ const Warte = {
 };
 const slotVon = a => (a === 'k' ? 'k' : SLOTS.find(s => { const m = D.T.cfg.mis['d' + D.tag()]?.[s]; return m && (m.a === a || m.b === a); }) || '');
 const scanName = x => (x.a ? BER[x.a].n : 'Tagescode');
-const einloesen = x => (x.a ? Tu.einloesen(x.a, x.w) : Tu.tagescode(x.w, !!x.z));
+const einloesen = (x, spaet) => (x.a ? Tu.einloesen(x.a, x.w, x.o, spaet) : Tu.tagescode(x.w, !!x.z));
 
 /* Jeder Scan und jedes eingetippte Wort läuft hier durch. x: { a: Bereich, w: Codewort } oder { w: Tagescode } */
 async function scannen(x) {
@@ -2863,8 +2928,8 @@ function kameraZu() { Kam.lauf++; Kam.strom?.getTracks().forEach(t => t.stop());
 AKT.kamerazu = () => kameraZu();
 /* Aus einem Link den Bereich und das Codewort holen, oder den Tagescode */
 const scanAus = t => {
-  const m = String(t).match(/#(?:s-([behucfk])-([A-Z0-9]{1,20})|t-([A-Z0-9]{4}))$/i);
-  return !m ? null : m[3] ? { w: m[3].toUpperCase() } : { a: m[1].toLowerCase(), w: m[2].toUpperCase() };
+  const m = String(t).match(/#(?:s-([behucfk])-([A-Z0-9]{1,20})(?:-([wn]))?|t-([A-Z0-9]{4}))$/i);
+  return !m ? null : m[4] ? { w: m[4].toUpperCase() } : { a: m[1].toLowerCase(), w: m[2].toUpperCase(), ...(m[3] ? { o: m[3].toLowerCase() } : {}) };   // o: Schild aus West oder Nord
 };
 AKT.kamera = async () => {
   const anders = 'Nimm die Kamera-App deines Handys und halte sie auf den QR-Code. Oder gib den Code ein.';
@@ -3012,8 +3077,8 @@ function tor(art) {
 /* =====================================================================
    PERSONAL: Probetrainings, Mitglieder, Preise, Drucken, Einstellungen
    ===================================================================== */
-const P = { auf: { teams: true }, seite: 'heute', suche: '', tag: 1, alle: false, bild: 'stand', spruch: '', preis: '' };
-const SEITEN = [['heute', 'Heute'], ['freunde', 'Probetraining'], ['leute', 'Mitglieder'], ['preise', 'Preise'], ['druck', 'Drucken & Storys'], ['ein', 'Einstellungen']];
+const P = { auf: { teams: true }, seite: 'heute', bericht: 'training', suche: '', tag: 1, alle: false, bild: 'stand', spruch: '', preis: '' };
+const SEITEN = [['heute', 'Heute'], ['stats', 'Auswertung'], ['freunde', 'Probetraining'], ['leute', 'Mitglieder'], ['preise', 'Preise'], ['druck', 'Drucken & Storys'], ['ein', 'Einstellungen']];
 const feld = (id, name, wert, mehr = '') => `<div><label for="${id}">${name}</label><input id="${id}" name="${id}" value="${esc(wert)}" ${mehr}></div>`;
 const punktT = p => `<span class="tmk"><span class="pt ${p[0]}"></span>${esc(teamName(p[0]))}</span>`;
 const uhr = t => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -3021,13 +3086,13 @@ const uhr = t => { const d = new Date(t); return `${String(d.getHours()).padStar
 function zeigPersonal(sanft) {
   const w = $('#welt');
   if (!D.personal) return tor('personal');
-  if (sanft && w.querySelector('.stab') && w.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (sanft && w.querySelector('.stab') && w.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { if (P.seite === 'stats') kasseFrisch(); return; }
   if (sanft && P.seite === 'ein' && w.querySelector('.stab')) return;            // nichts überschreiben, was gerade bearbeitet wird
   const y = scrollY, r = D.stand(), spur = w.contains(document.activeElement) ? fokusSpur() : '';
   w.innerHTML = `<div class="stab"><header><div class="br">${knopfMenue()}<div class="wo"><h1 id="titel" tabindex="-1"><span class="schmal">${SEITEN.find(([k]) => k === P.seite)[1]}</span><span class="weit">Personal</span></h1><p>${r.tag < 1 ? 'Start am ' + startText() : r.tag > 7 ? 'Vorbei' : `Tag ${r.tag} von 7`}</p></div><button class="ab" type="button" data-tu="paus">Abmelden</button>${logoPlatz()}</div>
     <nav aria-label="Personal">${SEITEN.map(([k, n]) => `<button type="button" data-tu="pseite" data-x="${k}" ${P.seite === k ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav></header>
     ${D.netz ? '' : '<p class="meld">Kein Empfang. Änderungen gehen gerade nicht.</p>'}
-    <main class="br">${{ heute: pHeute, freunde: pFreunde, leute: pLeute, preise: pPreise, druck: pDruck, ein: pEin }[P.seite](r)}</main>${fuss()}
+    <main class="br">${{ heute: pHeute, stats: pStats, freunde: pFreunde, leute: pLeute, preise: pPreise, druck: pDruck, ein: pEin }[P.seite](r)}</main>${fuss()}
     <datalist id="alleNamen">${Object.values(D.T.sp || {}).map(s => `<option value="${esc(s.n)}">`).join('')}</datalist></div>`;
   scrollTo(0, y);
   if (spur) fokusAuf(spur, w);
@@ -3036,7 +3101,7 @@ function zeigPersonal(sanft) {
   if (P.seite === 'leute') leuteListe();
 }
 AKT.pseite = el => { blattWeg(); P.seite = el.dataset.x; zeigPersonal(); scrollTo(0, 0); if (LIVE) Live.leise(); };
-AKT.paus = () => { blattWeg(); Quelle.personalAus(); P.seite = 'heute'; zeig(); };
+AKT.paus = () => { blattWeg(); Quelle.personalAus(); P.seite = 'heute'; P.bericht = 'training'; zeig(); };
 FORM.personal = async (f, d) => { await Quelle.personalAn(d.get('pw')); if (LIVE) { await Live.frische(); Live.zuschauen(); } zeig(); };
 /* In der Demo gibt es Gäste von späteren Tagen schon in den Beispieldaten: ausblenden, bis der Tag da ist */
 function gaeste(tag) {
@@ -3063,7 +3128,7 @@ function pHeute(r) {
   <section><h2>Links</h2><ul class="pl">${[['Handy', LINK.mit()], ['Bildschirm West, quer', LINK.club()], ['Tablet Nord, quer', LINK.nord()], ['Personal', LINK.personal()]].map(([n, l]) => `<li><span class="n"><b>${n}</b><small class="url">${esc(l)}</small></span><button class="kn klein zwei" type="button" data-tu="kopieren" data-text="${esc(l)}">Kopieren</button></li>`).join('')}</ul></section>`;
 }
 /* Nachgereicht oder ohne Tagescode: das soll das Personal sehen */
-const wieGezaehlt = b => { const e = D.T.l?.['d' + b.d]?.[b.p]; return e?.[b.s]?.p ? ', am Empfang eingetragen' : !D.T.cfg.tc || !e ? '' : b.art === 'da' ? (e.da?.s ? ', ohne Empfang gescannt' : '') : /mission|kurs/.test(b.art) && !e.da ? ', ohne Tagescode' : ''; };
+const wieGezaehlt = b => { const e = D.T.l?.['d' + b.d]?.[b.p]; return e?.[b.s]?.p ? ', am Empfang eingetragen' : !D.T.cfg.tc || !e ? '' : b.art === 'da' ? (e.da?.s ? ', ohne Empfang gescannt' : '') : e[b.s]?.s ? ', später nachgereicht' : /mission|kurs/.test(b.art) && !e.da ? ', ohne Tagescode' : ''; };
 AKT.ausfall = async () => { await Tu.st({ 'demo/aus': D.T.demo.aus ? null : D.jetzt() }); zeigPersonal(); };
 AKT.schirmweg = async el => { await Tu.schirmWeg(el.dataset.o); zeigPersonal(); };
 AKT.tcneu = () => fragen('Neue Tagescodes?', 'Alle Codes von heute gelten dann nicht mehr, auch der auf dem Blatt. Wer heute schon gescannt hat, behält seinen Punkt.', 'Neue Codes', async () => { await Tu.tagescodeNeu(); zeigPersonal(); });
@@ -3093,9 +3158,9 @@ const gastTag = p => TAGE.find(d => { const e = d <= D.tag() && D.T.l?.['d' + d]
 function pFreunde(r) {
   const G = gaeste(r.tag), offen = offeneGaeste(r).map(p => [p, D.T.sp[p]]).sort((a, b) => !!gastTag(b[0]) - !!gastTag(a[0])), da = Object.entries(G).sort((a, b) => (b[1].d > a[1].d ? 1 : -1)), geht = !!Tu.heute();
   const von = v => (v && D.T.sp?.[v] ? `eingeladen von ${esc(D.name(v))}` : 'niemand verknüpft');
-  return `<section><h2>Freund war da</h2><form data-form="warda" class="reihen"><div class="paar">${feld('fname', 'Name oder Spitzname', '', 'maxlength="24" autocomplete="off"')}${feld('fvon', 'Eingeladen von', '', 'list="alleNamen" autocomplete="off" placeholder="Leer lassen, wenn niemand"')}</div><p class="feh" role="alert"></p><button class="kn auto" ${geht ? '' : 'disabled'}>Probetraining bestätigen</button>${geht ? '' : '<p class="leise">Punkte gibt es nur an den sieben Tagen des Duells.</p>'}</form></section>
+  return `<section><h2>Freund war da</h2>${ortWahl()}<form data-form="warda" class="reihen"><div class="paar">${feld('fname', 'Name oder Spitzname', '', 'maxlength="24" autocomplete="off"')}${feld('fvon', 'Eingeladen von', '', 'list="alleNamen" autocomplete="off" placeholder="Leer lassen, wenn niemand"')}</div><p class="feh" role="alert"></p><button class="kn auto" ${geht ? '' : 'disabled'}>Probetraining bestätigen</button>${geht ? '' : '<p class="leise">Punkte gibt es nur an den sieben Tagen des Duells.</p>'}</form></section>
   <section><h2>Kommen noch</h2>${offen.length ? `<ul class="pl">${offen.map(([p, s]) => `<li>${punktT(p)}<span class="n"><b>${esc(s.n)}</b><small>${gastTag(p) ? `hat an Tag ${gastTag(p)} trainiert, ` : ''}${von(s.v)}</small></span><button class="kn klein zwei" type="button" data-tu="verkn" data-g="${p}">Ändern</button><button class="kn klein" type="button" data-tu="warda" data-p="${p}" ${geht || gastTag(p) ? '' : 'disabled'}>War da</button></li>`).join('')}</ul>` : '<p class="leise">Gerade niemand.</p>'}</section>
-  <section><h2>Waren da</h2>${da.length ? `<ul class="pl">${da.map(([g, x]) => `<li>${x.v ? punktT(x.v) : '<span class="tmk"><span class="pt leer"></span>ohne</span>'}<span class="n"><b>${esc(D.T.sp?.[g]?.n || x.n || 'Konto gelöscht')}</b><small>Tag ${x.d.slice(1)}, ${von(x.v)}</small></span><button class="kn klein zwei" type="button" data-tu="verkn" data-g="${g}">Ändern</button><button class="kn klein ${x.m ? 'ist' : ''}" type="button" data-tu="mitglied" data-g="${g}" aria-pressed="${!!x.m}">${x.m ? 'Ist Mitglied' : 'Wird Mitglied'}</button></li>`).join('')}</ul>` : '<p class="leise">Noch niemand.</p>'}</section>`;
+  <section><h2>Waren da</h2>${da.length ? `<ul class="pl">${da.map(([g, x]) => `<li>${x.v ? punktT(x.v) : '<span class="tmk"><span class="pt leer"></span>ohne</span>'}<span class="n"><b>${esc(D.T.sp?.[g]?.n || x.n || 'Konto gelöscht')}</b><small>Tag ${x.d.slice(1)}${x.o ? `, ${x.o === 'n' ? 'Nord' : 'West'}` : ''}, ${von(x.v)}</small></span><button class="kn klein zwei" type="button" data-tu="verkn" data-g="${g}">Ändern</button><button class="kn klein ${x.m ? 'ist' : ''}" type="button" data-tu="mitglied" data-g="${g}" aria-pressed="${!!x.m}">${x.m ? 'Ist Mitglied' : 'Wird Mitglied'}</button></li>`).join('')}</ul>` : '<p class="leise">Noch niemand.</p>'}</section>`;
 }
 FORM.warda = async (f, d) => {
   const n = d.get('fname'), v = String(d.get('fvon') || '').trim(), von = v ? pidVon(v) : '', pid = pidVon(n);
@@ -3103,18 +3168,20 @@ FORM.warda = async (f, d) => {
   const app = pid && D.T.sp[pid].g && !D.T.gast?.[pid] ? pid : '';
   let ziel = app;
   if (app && von && D.T.sp[app].v !== von) { await Tu.verknuepfen(app, von); ziel = pidVon(n); }
-  await Tu.warDa({ pid: ziel, name: n, von: von || (app ? D.T.sp[ziel].v : '') });
+  await Tu.warDa({ pid: ziel, name: n, von: von || (app ? D.T.sp[ziel].v : ''), ort: teamOrt() });
   zeigPersonal();
 };
-AKT.warda = async el => { el.disabled = true; try { await Tu.warDa({ pid: el.dataset.p, von: D.T.sp[el.dataset.p].v, tag: gastTag(el.dataset.p) }); } finally { el.disabled = false; } zeigPersonal(); };
+AKT.warda = async el => { el.disabled = true; try { await Tu.warDa({ pid: el.dataset.p, von: D.T.sp[el.dataset.p].v, tag: gastTag(el.dataset.p), ort: teamOrt() }); } finally { el.disabled = false; } zeigPersonal(); };
 AKT.verkn = el => {
   const g = el.dataset.g, x = D.T.gast?.[g], v = x ? x.v : D.T.sp[g]?.v;
-  blatt(`<h2>${esc(D.T.sp?.[g]?.n || x.n || 'Konto gelöscht')}</h2><form data-form="verkn" data-g="${g}" style="display:grid;gap:12px;margin-top:14px">${feld('vvon', 'Wer hat eingeladen?', v ? D.name(v) : '', 'list="alleNamen" autocomplete="off" placeholder="Leer lassen, wenn niemand"')}<p class="feh" role="alert"></p><button class="kn">Speichern</button></form>${x ? '<div class="akt"><button class="kn zwei" type="button" data-tu="nichtda" data-g="' + g + '">War doch nicht da</button></div>' : ''}`, 'Einladung ändern');
+  blatt(`<h2>${esc(D.T.sp?.[g]?.n || x.n || 'Konto gelöscht')}</h2><form data-form="verkn" data-g="${g}" style="display:grid;gap:12px;margin-top:14px">${feld('vvon', 'Wer hat eingeladen?', v ? D.name(v) : '', 'list="alleNamen" autocomplete="off" placeholder="Leer lassen, wenn niemand"')}${x ? `<div><label for="vort">Probetraining war in</label><select id="vort" name="vort">${[['', 'Nicht bekannt'], ['w', 'West'], ['n', 'Nord']].map(([k, n]) => `<option value="${k}" ${(x.o || '') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>` : ''}<p class="feh" role="alert"></p><button class="kn">Speichern</button></form>${x ? '<div class="akt"><button class="kn zwei" type="button" data-tu="nichtda" data-g="' + g + '">War doch nicht da</button></div>' : ''}`, 'Einladung ändern');
 };
 FORM.verkn = async (f, d) => {
   const v = String(d.get('vvon') || '').trim(), von = v ? pidVon(v) : '';
   if (v && !von) throw new Hinweis(`„${v}“ ist nicht angemeldet. Prüf den Spitznamen.`);
-  const w = await Tu.verknuepfen(f.dataset.g, von);
+  const x = D.T.gast?.[f.dataset.g], o = String(d.get('vort') || '');
+  if (x && (x.o || '') !== o) await Tu.gastOrt(f.dataset.g, o);
+  const w = !x || (x.v || '') !== von ? await Tu.verknuepfen(f.dataset.g, von) : false;
   blattZu(); zeigPersonal();
   if (w) meldung('Gespeichert', `Der Freund spielt jetzt für ${teamName(von[0])}. Name und Punkte bleiben.`);
 };
@@ -3142,10 +3209,10 @@ function eintragen(p) {
   const roh = D.T.l?.['d' + d]?.[p], e = roh && !LIVE ? bisJetzt(roh, D.jetzt()) : roh, M = missionen(D.T.cfg, d, e), frei = M.find(m => !m.fertig);
   const teil = o => `${esc(o.t)}<small>${esc(BER[o.a].n)}</small>`;
   return `<h3>Heute</h3><ul class="pl eng">${M.map(m => `<li><span class="n">${m.fertig && m.aktiv ? teil(m.aktiv) : `${teil(m.opt[0])}${m.opt[1] ? `<small>oder ${esc(auch(m.opt))}</small>` : ''}`}</span><span class="z">${m.fertig ? 'Geschafft' : ''}</span></li>`).join('')}</ul>
-  ${frei ? `<form data-form="eintragen" data-p="${p}" style="margin-top:10px"><label for="cw">Codewort vom Schild</label><div class="cw"><input id="cw" name="wort" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="kn zwei">Eintragen</button></div><p class="feh" role="alert" style="margin-top:8px"></p></form><p class="leise klein" style="margin-top:8px">Der Tagescode zählt von allein mit.</p>${demoWort(LIVE ? '' : D.T.geheim.codes[frei.opt[0].a])}` : ''}`;
+  ${frei ? `<div data-mensch="${p}">${ortWahl()}</div><form data-form="eintragen" data-p="${p}" style="margin-top:10px"><label for="cw">Codewort vom Schild</label><div class="cw"><input id="cw" name="wort" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="kn zwei">Eintragen</button></div><p class="feh" role="alert" style="margin-top:8px"></p></form><p class="leise klein" style="margin-top:8px">Der Tagescode zählt von allein mit.</p>${demoWort(LIVE ? '' : D.T.geheim.codes[frei.opt[0].a])}` : ''}`;
 }
 FORM.eintragen = async (f, d) => {
-  const { a, plus } = await Tu.eintragen(f.dataset.p, d.get('wort'));
+  const { a, plus } = await Tu.eintragen(f.dataset.p, d.get('wort'), teamOrt());
   zeigPersonal();
   menschBlatt(f.dataset.p, `<p class="notiz gut" role="status" style="margin-top:12px"><b>${esc(BER[a].n)} zählt:</b> +${plus}</p>`);
 };
@@ -3259,7 +3326,7 @@ function pDatenbank() {
   <li>Auf <b>console.firebase.google.com</b> ein neues Projekt anlegen. Der kostenlose Tarif „Spark“ reicht, eine Karte ist nicht nötig.</li>
   <li>„Realtime Database“ erstellen, Standort <b>Belgien</b>, im <b>gesperrten Modus</b>.</li>
   <li>Dort den Reiter „Regeln“ öffnen, alles ersetzen und veröffentlichen: <button class="kn klein zwei" type="button" data-tu="regelnkopie">Schutzregeln kopieren</button></li>
-  <li>„Authentication“ öffnen und „E-Mail/Passwort“ einschalten. Dann einen Nutzer anlegen: <b>${PERSONAL_MAIL}</b> mit eurem Passwort. Das ist das Passwort für Personal und Club-Bildschirm.</li>
+  <li>„Authentication“ öffnen und „E-Mail/Passwort“ einschalten. Dann zwei Nutzer anlegen, jeden mit eigenem Passwort: <b>${PERSONAL_MAIL}</b> fürs Trainerteam und die Club-Bildschirme, <b>${LEITUNG_MAIL}</b> für die Leitung. Nur damit sind die Finanzen in der Auswertung zu sehen.</li>
   <li>In den Projekteinstellungen stehen Datenbank-Adresse und Web-API-Schlüssel. Hier eintragen, dann entsteht die fertige Datei für GitHub, mit euren Angaben und dem Logo:</li></ol>
   <form data-form="fertig" class="reihen">${feld('dburl', 'Adresse der Datenbank', '', 'placeholder="https://….europe-west1.firebasedatabase.app" autocomplete="off"')}${feld('dbkey', 'Web-API-Schlüssel', '', 'autocomplete="off"')}<p class="feh" role="alert"></p><button class="kn auto">Fertige Datei speichern</button></form></div></details>`;
 }
@@ -3270,6 +3337,160 @@ FORM.fertig = async (f, d) => {
   if (!/^[\w-]{20,}$/.test(key)) throw new Hinweis('Der Schlüssel sieht nicht richtig aus.');
   await dateiSichern({ url, key });
 };
+
+/* =====================================================================
+   AUSWERTUNG: Training, Empfehlungen, West & Nord, Spielprüfung, Finanzen.
+   Rechnet nur mit dem Spielstand, den alle Ansichten haben. Verändert nichts
+   an Punkten oder Teams. Sehen kann das nur das Personal, Finanzen nur die Leitung.
+   ===================================================================== */
+const BERICHTE = [['training', 'Training'], ['gast', 'Empfehlungen'], ['club', 'West & Nord'], ['fair', 'Spielprüfung'], ['geld', 'Finanzen']];
+const KURZ_MS = 12e4;                                         // unter zwei Minuten: Hinweis
+/* Zahlen auf Deutsch. Ohne Nenner gibt es keinen Durchschnitt, dann steht ein Strich. */
+const zahlDe = n => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+const schnitt = (n, d) => (d ? zahlDe(n / d) : '–');
+const quote = (n, d) => (d ? zahlDe(100 * n / d) + ' %' : '–');
+const euro = cent => (Math.round(cent) / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+
+/* ---------- Rechnen: ohne Bildschirm, damit es sich prüfen lässt ----------
+   T = Daten, r = Spielstand bis zum Stichtag, G = bestätigte Probetrainings, offen = eingeladen, noch nicht da */
+function auswerten(T, r, G, offen) {
+  const ids = Object.keys(T.sp || {}), min = T.cfg.min || 3, tage = p => r.sp[p]?.tage || 0, aktiv = ids.filter(tage), eindeutig = L => new Set(L).size;
+  // Jede Buchung hat genau einen Platz: Person, Tag, Mission. Doppelte kann es so nicht geben, gelöschte Konten bleiben draußen.
+  const B = r.letzte.filter(x => (x.art === 'mission' || x.art === 'kurs') && T.sp?.[x.p]), M = B.filter(x => x.art === 'mission');
+  const L = Object.entries(G), mit = L.filter(([, g]) => g.v), eingeladen = offen.filter(p => T.sp[p].v), neu = L.filter(([, g]) => g.m && (g.m !== 'spaeter' || r.tag > 7));
+  const ort = x => T.ort?.['d' + x.d]?.[x.p]?.[x.s] || '';
+  const club = k => {
+    const b = B.filter(x => ort(x) === k), g = L.filter(([, x]) => (x.o || '') === k), n = eindeutig(b.map(x => x.p));
+    return { aktiv: n, missionen: b.filter(x => x.art === 'mission').length, scans: b.length, personentage: eindeutig(b.map(x => x.p + x.d)), proben: g.length, neu: g.filter(x => neu.includes(x)).length };
+  };
+  const von = {};
+  for (const [, g] of mit) { const p = T.sp?.[g.v] ? g.v : ''; von[p] = (von[p] || 0) + 1; }
+  // Kurze Abstände. Nachgereichte und am Empfang eingetragene Scans haben keine echte Trainingszeit, die lassen sich nicht bewerten.
+  const kurz = [], reihen = {}; let ohneZeit = 0;
+  for (const x of [...M].sort((p, q) => p.t - q.t)) (reihen[x.p + x.d] = reihen[x.p + x.d] || []).push(x);
+  const eintrag = x => T.l['d' + x.d][x.p][x.s];
+  for (const R of Object.values(reihen)) for (let i = 1; i < R.length; i++) {
+    const a = eintrag(R[i - 1]), b = eintrag(R[i]), ms = R[i].t - R[i - 1].t;
+    if (ms < KURZ_MS) { if (a.s || b.s || a.p || b.p) ohneZeit++; else kurz.push({ ...R[i], ms }); }
+  }
+  kurz.sort((p, q) => q.t - p.t);
+  return {
+    ids, aktiv, min, tage: aktiv.reduce((s, p) => s + tage(p), 0), missionen: M.length, gesamt: B.length, genug: ids.filter(p => tage(p) >= min).length, ohne: ids.filter(p => !tage(p)),
+    proTag: TAGE.map(d => (d <= r.tag ? eindeutig(B.filter(x => x.d === d).map(x => x.p)) : null)),
+    bereiche: REIHE.map(a => ({ a, n: B.filter(x => x.a === a).length })).sort((p, q) => q.n - p.n),
+    wahl: TAGE.filter(d => d <= r.tag).map(d => ({ d, paare: SLOTS.filter(s => T.cfg.mis['d' + d]?.[s]).map(s => { const m = T.cfg.mis['d' + d][s], X = M.filter(x => x.d === d && x.s === s), n = a => X.filter(x => x.a === a).length; return { a: m.a, b: m.b, na: n(m.a), nb: m.b ? n(m.b) : 0, rest: X.filter(x => x.a !== m.a && x.a !== m.b).length }; }) })),
+    gast: { offen: eingeladen.length, mit: mit.length, erfasst: eingeladen.length + mit.length, gesamt: L.length, ohne: L.length - mit.length, neu: neu.length, von: Object.entries(von).sort((p, q) => q[1] - p[1]) },
+    club: { w: club('w'), n: club('n'), x: club(''), beide: aktiv.filter(p => eindeutig(B.filter(x => x.p === p).map(ort).filter(Boolean)) > 1).length },
+    team: Object.fromEntries(TEAMS.map(t => [t, { aktiv: aktiv.filter(p => p[0] === t).length, alle: ids.filter(p => p[0] === t).length }])),
+    kurz, ohneZeit
+  };
+}
+/* Höchstens erreichbare Punkte an einem Tag, gerechnet mit den echten Regeln */
+const tagMax = d => tagPunkte({ da: { t: 0 }, ...Object.fromEntries(SLOTS.map((s, i) => [s, { a: 'c', t: i + 1 }])) }, d);
+
+/* ---------- Finanzen, alles in Cent ---------- */
+const KASSE = [['p', 'Gewinne und Preise'], ['d', 'Druck und Werbung'], ['s', 'Sonstiges'], ['b', 'Durchschnittlicher Monatsbeitrag']];
+const KASSE_DEMO = { p: 20000, d: 5000, s: 5000, b: 3999 };
+function kalkulation(K, neu) {
+  const kosten = (K.p || 0) + (K.d || 0) + (K.s || 0), monat = neu * (K.b || 0);
+  return { kosten, monat, jahr: monat * 12, je: neu ? kosten / neu : null };
+}
+/* „39,99“, „39.99“, „1.200,50 €“ in Cent. null = kein gültiger Betrag ab 0 */
+function centAus(text) {
+  let s = String(text).replace(/[\s€]/g, '');
+  if (!s) return 0;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  return /^\d{1,7}(\.\d{0,2})?$/.test(s) && +s <= 1e6 ? Math.round(+s * 100) : null;
+}
+const centText = c => (c === undefined ? '' : (c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, useGrouping: false }));
+const Kasse = {
+  uhr: 0, offen: {}, stand: '',
+  pfad: () => 'finanz/' + (D.T.cfg.r || 'duell'),               // je Duell getrennt
+  lies: () => (LIVE ? D.T.finanz || {} : merk.lies(K_KASSE) || KASSE_DEMO),
+  async laden() { if (!LIVE || !D.leitung || zahl(this.offen)) return; try { D.T.finanz = (await Live.ruf(this.pfad(), { geheim: true })) || {}; this.stand = ''; } catch (e) { this.stand = fehlerText(e); } if (P.seite === 'stats' && P.bericht === 'geld') zeigPersonal(true); },
+  setz(k, c) {
+    if (!LIVE) { merk.setz(K_KASSE, { ...this.lies(), [k]: c }); return; }
+    D.T.finanz = { ...this.lies(), [k]: c }; this.offen[k] = c; this.sag('Wird gespeichert …');
+    clearTimeout(this.uhr); this.uhr = setTimeout(() => this.schick(), 800);
+  },
+  async schick() {
+    const X = this.offen; this.offen = {};
+    try { await Live.ruf(this.pfad(), { patch: X, geheim: true }); this.sag('Gespeichert'); } catch (e) { this.offen = { ...X, ...this.offen }; this.sag('Noch nicht gespeichert. ' + fehlerText(e)); if (e instanceof OhneNetz) this.uhr = setTimeout(() => this.schick(), 8e3); }
+  },
+  sag(t) { this.stand = t; const z = $('#kasseStand'); if (z) z.textContent = t; }
+};
+
+/* ---------- Anzeigen ---------- */
+const karten4 = (L, kl = '') => `<div class="zahlen ${kl}">${L.map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join('')}</div>`;
+const zeile = (k, w) => `<li><span class="n">${k}</span><span class="z">${w}</span></li>`;
+const liste = L => `<ul class="pl eng">${L.join('')}</ul>`;
+const block = (titel, inhalt) => `<section class="th"><h3>${titel}</h3>${inhalt}</section>`;
+const klapp = (k, titel, inhalt) => `<details data-ab="${k}" ${P.auf[k] ? 'open' : ''}><summary data-tu="nichts" data-ab="${k}">${titel}</summary>${inhalt}</details>`;
+AKT.nichts = () => {};
+
+function bTraining(r, A) {
+  const n = A.aktiv.length, hoch = Math.max(1, ...A.proTag), top = Math.max(1, A.bereiche[0].n);
+  return karten4([[`${n} / ${A.ids.length}`, 'Aktiv / angemeldet'], [schnitt(A.tage, n), 'Ø Tage je aktivem Mitglied'], [schnitt(A.missionen, n), 'Ø Missionen je aktivem Mitglied'], [quote(A.genug, A.ids.length), `Mindestens ${A.min} ${A.min === 1 ? 'Trainingstag' : 'Trainingstage'}`]])
+  + `<div class="zwei2">${block('Aktive pro Tag', `<ol class="saeulen">${A.proTag.map((x, i) => { const w = tagDatum(D.T.cfg, i + 1).getDay(); return `<li><span class="nur">${TAGLANG[w]}, Tag ${i + 1}: ${x === null ? 'noch nicht gespielt' : `${x} aktiv`}</span><span aria-hidden="true"><b>${x === null ? '–' : x}</b><i style="height:${x ? Math.max(3, Math.round(120 * x / hoch)) : 0}px"></i>${TAGNAME[w]}</span></li>`; }).join('')}</ol><p class="leise klein">Ein Trainingstag zählt ab einer Mission oder einem Kurs.</p>${A.ohne.length ? klapp('aw-ohne', `${A.ohne.length} ohne Training`, `<p>${A.ohne.map(p => esc(D.name(p))).sort((a, b) => a.localeCompare(b, 'de')).join(', ')}</p>`) : A.ids.length ? '<p style="margin-top:10px">Alle haben schon trainiert.</p>' : ''}`)}
+  ${block('Missionen und Kurse', `<ul class="stab2">${A.bereiche.map(({ a, n: x }) => `<li><span class="n">${esc(BER[a].n)}</span><span class="z">${x}</span><span class="q">${quote(x, A.gesamt)}</span><i aria-hidden="true"><u style="width:${100 * x / top}%"></u></i></li>`).join('')}</ul><p class="leise klein">Bestätigte Aufgaben im Duell, keine Auslastung der Geräte.</p>`)}</div>
+  ${block('Welche Alternative wurde abgeschlossen?', A.wahl.length ? A.wahl.map(({ d, paare }) => klapp('aw-t' + d, `Tag ${d}`, liste(paare.map(x => zeile(`${esc(BER[x.a].n)}${x.b ? ` oder ${esc(BER[x.b].n)}` : ''}${x.rest ? `<small>dazu ${x.rest} aus einer früheren Einstellung</small>` : ''}`, x.b ? `${x.na} zu ${x.nb}` : x.na))))).join('') : '<p class="leise">Das Duell hat noch nicht begonnen.</p>')}`;
+}
+function bGast(r, { gast: g }) {
+  return karten4([[g.erfasst, 'Erfasste Einladungen'], [g.gesamt, 'Probetrainings gesamt'], [g.neu, 'Abschlüsse'], [quote(g.neu, g.gesamt), 'Abschlussquote']])
+  + `<div class="zwei2">${block('Vom Gast zum Mitglied', liste([zeile('Noch offen', g.offen), zeile('Bestätigt mit Einladung', g.mit), zeile('Teilnahmequote', quote(g.mit, g.erfasst)), zeile('Ohne Zuordnung', g.ohne)]) + '<p class="leise klein">Gezählt werden erfasste Gäste. Ein geteilter Link allein zählt nicht.</p>')}
+  ${block('Bestätigte Empfehlungen', g.von.length ? liste(g.von.map(([p, n]) => zeile(p ? esc(D.name(p)) : 'Konto gelöscht', n))) : '<p class="leise">Noch keine Empfehlungen.</p>')}</div>`;
+}
+function bClub(r, A) {
+  const c = A.club, eins = (t, x) => block(t, liste([zeile('Aktive', x.aktiv), zeile('Missionen', x.missionen), zeile('Ø Trainingstage je Aktivem', schnitt(x.personentage, x.aktiv)), zeile('Probetrainings', x.proben), zeile('Abschlüsse', x.neu), zeile('Abschlussquote', quote(x.neu, x.proben))]));
+  const da = c.w.scans + c.n.scans + c.w.proben + c.n.proben, fehlt = c.x.scans + c.x.proben;
+  if (LIVE && !D.T.ort) return '<p class="notiz">Die Orte werden geladen.</p>';
+  if (!da && fehlt) return `<div class="notiz"><b>Noch kein Club erfasst.</b> Dafür braucht es die Schilder mit Club: Druck sie für West und Nord getrennt aus und häng sie nur dort auf. Beim Probetraining wählt ihr den Club selbst aus. <button class="link" type="button" data-tu="pseite" data-x="druck">Zu den Schildern</button></div>`;
+  return `${LIVE ? '' : '<p class="notiz">Beispieldaten: Welcher Scan aus welchem Club kommt, ist hier erfunden.</p>'}<div class="zwei2">${eins(CLUBS.w, c.w)}${eins(CLUBS.n, c.n)}</div>
+  ${fehlt ? block('Standort unbekannt', liste([zeile('Missionen und Kurse', c.x.scans), zeile('Probetrainings', c.x.proben)]) + '<p class="leise klein">Hier wurde das Codewort eingetippt, ein altes Schild gescannt oder beim Probetraining kein Club gewählt. Die App rät nicht.</p>') : ''}
+  <p class="leise" style="margin-top:16px">Zusammen aktiv: ${A.aktiv.length}.${c.beide ? ` ${c.beide} ${c.beide === 1 ? 'hat' : 'haben'} in beiden Clubs trainiert und zählen je Club einmal.` : ''} Der Vergleich ist nur für euch, auf ${esc(teamName('a'))} und ${esc(teamName('b'))} hat er keinen Einfluss.</p>`;
+}
+function bFair(r, A) {
+  return `<div class="zwei2">${block('Chancen in West und Nord', liste(TAGE.map(d => { const f = missionFehler(D.T.cfg.mis['d' + d]); return f ? `<li><span class="n"><b>Tag ${d}: bitte ändern</b><small>${esc(f)}</small></span><button class="kn klein zwei" type="button" data-tu="mistag" data-d="${d}">Ändern</button></li>` : zeile(`Tag ${d}`, `${SYM.haken}${tagMax(d)} Punkte`); })) + '<p class="leise klein">So viel kann jeder am Tag schaffen, in beiden Clubs und ohne Zusatzbuchung. Der Tagescode ist dabei, Freunde zählen extra.</p>')}
+  <div>${block('Aktive je Team', liste(TEAMS.map(t => zeile(`<span class="pt ${t}"></span> ${esc(teamName(t))}`, `${A.team[t].aktiv} von ${A.team[t].alle}`))) + '<p class="leise klein">Neue kommen ins kleinere Team, bei Gleichstand entscheidet das Los. Eingeladene spielen im Team ihres Freundes.</p>')}
+  ${block('Kurze Scanabstände', liste([zeile('Unter zwei Minuten', A.kurz.length), ...A.kurz.slice(0, 8).map(x => zeile(`<b>${esc(D.name(x.p))}</b><small>Tag ${x.d}, ${uhr(x.t)} Uhr</small>`, `${Math.floor(x.ms / 1e3)} Sek.`))]) + `<p class="leise klein">${A.kurz.length > 8 ? `${A.kurz.length - 8} weitere. ` : ''}${A.ohneZeit ? `${A.ohneZeit} nicht bewertet, weil nachgereicht oder am Empfang eingetragen. ` : ''}Nur ein Hinweis. Die App sperrt niemanden und nimmt keine Punkte weg.</p>`)}</div></div>`;
+}
+const kasseKarten = neu => { const k = kalkulation(Kasse.lies(), neu); return karten4([[euro(k.kosten), 'Gesamtkosten'], [euro(k.monat), 'Zusätzlicher Monatsumsatz'], [euro(k.jahr), 'Umsatzhochrechnung für 12 Monate'], [k.je === null ? '–' : euro(k.je), 'Kosten je Abschluss']], 'geld'); };
+function bGeld(r, A) {
+  const K = Kasse.lies(), n = A.gast.neu;
+  return `<div id="kasse">${kasseKarten(n)}</div>${block('Deine Kalkulation in Euro', `<div class="kasse">${KASSE.map(([k, t]) => `<div><label for="ka${k}">${t}</label><input id="ka${k}" data-kasse="${k}" inputmode="decimal" autocomplete="off" maxlength="12" value="${centText(K[k])}" aria-describedby="kasseFehler"></div>`).join('')}</div><p class="feh" role="alert" id="kasseFehler"></p>
+  <p>Die Hochrechnung setzt zwölf volle Monatsbeiträge je Abschluss voraus. Sie zeigt Umsatz, keinen Gewinn.</p><p class="leise klein"><span id="kasseN">Gerechnet mit ${n} ${n === 1 ? 'Abschluss' : 'Abschlüssen'} aus „Empfehlungen“.</span> ${LIVE ? '' : 'Die Beträge sind Beispiele und bleiben in diesem Browser.'}</p><p class="leise klein" id="kasseStand" role="status">${LIVE ? esc(Kasse.stand) : ''}</p>`)}`;
+}
+const daten = r => auswerten(D.T, r, gaeste(r.tag), offeneGaeste(r));
+function pStats(r) {
+  if (P.bericht === 'geld' && !D.leitung) P.bericht = 'training';
+  const T = BERICHTE.filter(([k]) => k !== 'geld' || D.leitung), A = daten(r);
+  const wann = LIVE ? D.z : D.jetzt(), stand = `${LIVE ? (D.netz ? 'Live, Stand' : 'Kein Empfang, Stand von') : 'Beispieldaten, Stand'} ${r.tag < 1 ? 'vor dem Start' : r.tag > 7 ? 'nach Tag 7' : `Tag ${r.tag}`}${wann && r.tag >= 1 && r.tag <= 7 ? `, ${uhr(wann)} Uhr` : ''}`;
+  return `<section class="aw"><p class="awkopf"><span>Club A</span><span>${stand}</span><span>${D.leitung ? 'Leitung' : 'Trainer'}</span></p><h2>Deine Auswertung</h2>
+  ${LIVE ? '' : `<div class="rolle" role="group" aria-label="Rolle, nur in der Demo"><span>Rolle in der Demo</span>${[['leitung', 'Leitung'], ['team', 'Trainer']].map(([k, n]) => `<button type="button" data-tu="rolle" data-x="${k}" aria-pressed="${(k === 'leitung') === D.leitung}">${n}</button>`).join('')}</div>`}
+  ${LIVE && !D.netz ? '<p class="notiz">Scans, die Mitglieder gerade ohne Empfang machen, fehlen hier noch.</p>' : ''}
+  <div class="unter" role="group" aria-label="Auswertung">${T.map(([k, n]) => `<button type="button" data-tu="bericht" data-x="${k}" aria-pressed="${k === P.bericht}">${esc(n)}</button>`).join('')}</div>
+  ${{ training: bTraining, gast: bGast, club: bClub, fair: bFair, geld: bGeld }[P.bericht](r, A)}</section>`;
+}
+AKT.bericht = el => { P.bericht = el.dataset.x; zeigPersonal(); if (P.bericht === 'geld') Kasse.laden(); if (LIVE && P.bericht === 'club') Live.orte(); };
+/* Nur Demo: Im echten Betrieb entscheidet das Passwort, und die Datenbank prüft es */
+AKT.rolle = el => { if (LIVE) return; D.leitung = el.dataset.x === 'leitung'; merk.setz(K_ROLLE, el.dataset.x); zeigPersonal(); };
+AKT.mistag = el => { P.tag = +el.dataset.d; P.auf = { mis: true }; P.seite = 'ein'; zeigPersonal(); $('[data-ab="mis"]').scrollIntoView({ block: 'start' }); };
+/* Während jemand tippt, ändern sich nur die Kennzahlen. Der Cursor bleibt, wo er ist. */
+function kasseFrisch(r = D.stand()) { const z = $('#kasse'); if (!z) return; const n = daten(r).gast.neu; z.innerHTML = kasseKarten(n); $('#kasseN').textContent = `Gerechnet mit ${n} ${n === 1 ? 'Abschluss' : 'Abschlüssen'} aus „Empfehlungen“.`; }
+document.addEventListener('input', e => {
+  const k = e.target.dataset?.kasse;
+  if (!k || !D.leitung) return;
+  const c = centAus(e.target.value), falsch = c === null;
+  e.target.toggleAttribute('aria-invalid', falsch); if (falsch) e.target.setAttribute('aria-invalid', 'true');
+  $('#kasseFehler').textContent = falsch ? 'Bitte gib einen Betrag ab 0 Euro ein, zum Beispiel 39,99.' : '';
+  if (!falsch) { Kasse.setz(k, c); kasseFrisch(); }
+});
+document.addEventListener('change', e => { const k = e.target.dataset?.kasse; if (k && centAus(e.target.value) !== null) e.target.value = centText(Kasse.lies()[k]); });
+
+/* ---------- In welchem Club arbeitet dieses Gerät? Für Probetrainings und Eintragungen am Empfang ---------- */
+const teamOrt = () => merk.lies(K_TEAMORT) || '';
+const ortWahl = () => `<div class="rolle" role="group" aria-label="In welchem Club bist du gerade?"><span>Du bist gerade in</span>${[['w', 'West'], ['n', 'Nord']].map(([k, n]) => `<button type="button" data-tu="teamort" data-o="${k}" aria-pressed="${teamOrt() === k}">${n}</button>`).join('')}</div>${teamOrt() ? '' : '<p class="leise klein">Wähl deinen Club, dann stimmt die Auswertung für West und Nord.</p>'}`;
+AKT.teamort = el => { merk.setz(K_TEAMORT, el.dataset.o); if (el.closest('.huelle')) { const p = el.closest('[data-mensch]').dataset.mensch; menschBlatt(p); $(`.huelle [data-tu="teamort"][data-o="${el.dataset.o}"]`)?.focus({ preventScroll: true }); } else zeigPersonal(); };
 
 /* =====================================================================
    LOGO UND RECHTLICHES im Personal-Bereich, dazu die fertige Datei mit
@@ -3527,7 +3748,7 @@ async function plakatSeite() {
   Z.text(`Ab ${Number(recht().alter) || 18} Jahren. Teilnahmebedingungen und Datenschutz in der App.`, 15, 289, 4, LEISE, { g: 400, breite: 122 });
   return Z.c;
 }
-async function schildSeite(a) {
+async function schildSeite(a, club = DR.club) {
   const Z = flaeche(210, 297, 9), f = { wand: '#246467', licht: '#9bd9d940', ger: '#c4f6f6' }, x = Z.x, code = D.T.geheim.codes[a];
   // Der Raum, hell erleuchtet
   Z.kasten(0, 0, 210, 297, '#fff');
@@ -3540,7 +3761,7 @@ async function schildSeite(a) {
   const [, w, h] = BILD[a], hoch = Math.min(66, 126 * h / w);
   await Z.bild(a, 105 - hoch * w / h / 2, 128 - hoch, hoch, f.ger, f.wand);
   // Code
-  Z.qr(LINK.schild(a, code), 11, 136, 112);
+  Z.qr(LINK.schild(a, code, club === 'nord' ? 'n' : 'w'), 11, 136, 112);
   Z.text('Scannen', 128, 160, 15, NACHT, { g: 700, breite: 70 });
   Z.absatz('mit der Kamera deines Handys oder in der App', 128, 169, 6.4, LEISE, 70);
   Z.text('Oder Codewort', 128, 203, 9.5, NACHT, { g: 700, breite: 70 });
@@ -3550,7 +3771,7 @@ async function schildSeite(a) {
   Z.kasten(0, 252, 210, 45, '#f7f2f0');
   const y = Z.absatz(BER[a].extra, 15, 264, 6.4, NACHT, 180, { g: 600 });
   Z.text(a === 'b' ? 'Am besten vor dem Training. Erst mitmachen, dann scannen.' : a === 'k' ? 'Nach dem Kurs scannen.' : 'Erst trainieren, dann scannen.', 15, y + 3, 6.4, NACHT, { g: 400, breite: 180 });
-  Z.text('Team-Duell', 15, 290, 5, LEISE);
+  Z.text(`Team-Duell, ${club === 'nord' ? CLUBS.n : CLUBS.w}`, 15, 290, 5, LEISE);
   await Z.logo('dunkel', 195, 275.5, 15.5, 'right');
   return Z.c;
 }
@@ -3682,7 +3903,7 @@ function pDruck(r) {
   if (/stand|tag/.test(P.bild) && r.tag < 1) P.bild = 'mit';
   if (P.bild === 'sieg' && r.tag < 8) P.bild = r.tag < 1 ? 'mit' : 'stand';
   return `<section><h2>Zum Ausdrucken</h2><div class="kacheln"><div class="kachel"><h3>Plakat</h3><p>A4, mit QR-Code zum Mitmachen.</p><button class="kn klein" type="button" data-tu="plakat">Plakat speichern</button></div>
-  <div class="kachel"><h3>Schilder für die Bereiche</h3><div class="wahl" style="max-width:260px;margin:8px 0">${[['west', 'West'], ['nord', 'Nord']].map(([k, t]) => `<button type="button" data-tu="drclub" data-x="${k}" aria-pressed="${DR.club === k}">${t}</button>`).join('')}</div><p>${n} Schilder in A4, mit QR-Code und Codewort.</p><button class="kn klein" type="button" data-tu="schilder">Schilder speichern</button></div>
+  <div class="kachel"><h3>Schilder für die Bereiche</h3><div class="wahl" style="max-width:260px;margin:8px 0">${[['west', 'West'], ['nord', 'Nord']].map(([k, t]) => `<button type="button" data-tu="drclub" data-x="${k}" aria-pressed="${DR.club === k}">${t}</button>`).join('')}</div><p>${n} Schilder in A4, mit QR-Code und Codewort. Häng sie nur in diesem Club auf, dann stimmt die Auswertung.</p><button class="kn klein" type="button" data-tu="schilder">Schilder speichern</button></div>
   ${D.T.cfg.tc ? '<div class="kachel"><h3>Tagescodes</h3><p>Sieben Blätter in A4, eins für jeden Tag. Nur nötig, wenn ein Club gar keinen Bildschirm hat. Häng jeden Tag das passende auf.</p><button class="kn klein" type="button" data-tu="tagcodes">Tagescodes speichern</button></div>' : ''}</div></section>
   <section><h2>Instagram-Story</h2><div class="sto"><canvas id="sto" width="1080" height="1920" aria-label="Vorschau der Story"></canvas><div class="reihen" style="align-content:start"><div class="wahl">${[['tag', 'Heute', r.tag >= 1 && r.tag <= 7], ['stand', 'Spielstand', r.tag >= 1 && r.tag <= 7], ['mit', 'Mitmachen', r.tag <= 7], ['sieg', 'Sieger', r.tag > 7]].map(([k, t, ok]) => `<button type="button" data-tu="stoart" data-x="${k}" aria-pressed="${P.bild === k}" ${ok ? '' : 'disabled'}>${t}</button>`).join('')}</div>
   <div><label for="spruch">Spruch</label><input id="spruch" maxlength="60" value="${esc(P.spruch)}" placeholder="Eigener Spruch, wenn du magst"></div><button class="kn auto" type="button" data-tu="stosichern">Bild speichern</button>${P.bild === 'mit' ? '<p class="leise klein">Unten ist Platz für den Link-Sticker von Instagram.</p>' : ''}</div></div></section>`;
